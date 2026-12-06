@@ -1,0 +1,60 @@
+.sfcal-ai__boton {
+  display: grid; place-items: center; flex: none; width: var(--objetivo-min); height: var(--objetivo-min); padding: 0; border-radius: 7px;
+  color: var(--sf-text-secondary); cursor: default;
+  box-shadow: 0 0 0 0.5px var(--sf-border), inset 0 0 0 0.5px var(--sf-border);
+  transition: color 0.1s ease-out, background-color 0.1s ease-out;
+}
+.sfcal-ai__boton:hover, .sfcal-ai__boton[aria-expanded="true"] { color: var(--sf-text-primary); background: var(--sf-card); }
+.sfcal-ai__boton:focus-visible, .sfcal-ai__cerrar:focus-visible, .sfcal-ai__salir:focus-visible, .sfcal-ai__interruptor:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--sf-accent) 70%, transparent); outline-offset: 1px;
+}
+
+.sfcal-ai__capa {
+  position: absolute; inset: 0; display: grid; place-items: center; box-sizing: border-box; padding: 16px; overflow: auto;
+  pointer-events: none; visibility: hidden; opacity: 0; background: var(--sf-velo);
+  transition: opacity 0.12s ease-out, visibility 0s linear 0.12s;
+}
+.sfcal-ai__capa[data-visible="true"] { pointer-events: auto; visibility: visible; opacity: 1; transition: opacity 0.12s ease-out, visibility 0s linear 0s; }
+.sfcal-ai__tarjeta {
+  box-sizing: border-box; width: 440px; max-width: 100%; padding: 20px 24px 18px; border-radius: 16px; background: var(--sf-card);
+  font-family: var(--sf-font); color: var(--sf-text-primary);
+  box-shadow: var(--sf-sombra-overlay), 0 0 0 0.5px var(--sf-border), inset 0 0 0 0.5px var(--sf-border);
+}
+.sfcal-ai__cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sfcal-ai__titulo { font-size: 17px; line-height: 24px; font-weight: 800; }
+.sfcal-ai__cerrar, .sfcal-ai__salir {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--objetivo-min); box-sizing: border-box;
+  padding: 0 14px; border-radius: 7px; font: 600 12px/16px var(--sf-font); cursor: default;
+  box-shadow: 0 0 0 0.5px var(--sf-border), inset 0 0 0 0.5px var(--sf-border);
+}
+.sfcal-ai__cerrar { color: var(--sf-text-secondary); }
+.sfcal-ai__cerrar:hover { color: var(--sf-text-primary); background: var(--sf-surface); }
+
+.sfcal-ai__fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--objetivo-min); }
+.sfcal-ai__texto { min-width: 0; }
+.sfcal-ai__etiqueta { font-size: 13px; line-height: 18px; font-weight: 700; }
+.sfcal-ai__ayuda { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--sf-text-secondary); }
+.sfcal-ai__error { margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sf-bad); }
+.sfcal-ai__error[hidden] { display: none; }
+
+.sfcal-ai__interruptor {
+  display: grid; align-items: center; flex: none; min-width: calc(var(--objetivo-min) * 1.8); min-height: var(--objetivo-min);
+  padding: 0; background: none; border: 0; cursor: default;
+}
+.sfcal-ai__pista {
+  position: relative; display: block; width: calc(var(--objetivo-min) * 1.6); height: calc(var(--objetivo-min) * 0.8); border-radius: 999px;
+  background: var(--sf-border); transition: background-color 0.12s ease-out;
+}
+.sfcal-ai__bola {
+  position: absolute; top: 2px; left: 2px; width: calc(var(--objetivo-min) * 0.8 - 4px); height: calc(var(--objetivo-min) * 0.8 - 4px);
+  border-radius: 50%; background: var(--sf-on-accent); transition: transform 0.12s ease-out;
+}
+.sfcal-ai__interruptor[aria-checked="true"] .sfcal-ai__pista { background: var(--sf-accent); }
+.sfcal-ai__interruptor[aria-checked="true"] .sfcal-ai__bola { transform: translateX(calc(var(--objetivo-min) * 0.8)); }
+.sfcal-ai__interruptor:disabled { opacity: 0.5; }
+
+.sfcal-ai__separador { height: 1px; margin: 14px 0; background: var(--sf-border); }
+.sfcal-ai__nota { margin: 0 0 14px; font-size: 12px; line-height: 17px; font-weight: 500; color: var(--sf-text-secondary); }
+.sfcal-ai__pie { display: flex; justify-content: flex-end; }
+.sfcal-ai__salir { color: var(--sf-on-accent); background: var(--sf-bad); box-shadow: none; }
+.sfcal-ai__salir:hover { filter: brightness(1.08); }

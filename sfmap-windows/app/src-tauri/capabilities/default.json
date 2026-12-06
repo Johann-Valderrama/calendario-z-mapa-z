@@ -1,0 +1,25 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permisos de la ventana principal",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-destroy",
+    "core:window:allow-set-theme",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "asociacion:default",
+    "argumentos:default",
+    "compilador:default",
+    "conexion:default",
+    "documentos:default",
+    "fuentes-dia:default",
+    "medir:default",
+    "nube:default",
+    "puente:default",
+    "relanzar:default"
+  ]
+}

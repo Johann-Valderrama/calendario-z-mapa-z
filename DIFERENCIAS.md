@@ -1,0 +1,29 @@
+# Qué cambió respecto a la idea original
+
+Calendario Z y Mapa Z nacen de dos apps originales para Mac. Esta versión las lleva a Windows y Mac con una sola base
+de código, corrige defectos y agrega funciones que el original no tenía.
+
+## En cifras
+
+| | Mapa Z | Calendario Z |
+|---|---|---|
+| Funciones del original inventariadas, una por una | 435 | 595 |
+| Funciones que se comportan igual que el original | 386 | 493 |
+| Funciones con una diferencia conocida (por plataforma o a propósito) | 48 | 102 |
+| Pruebas automáticas (TypeScript + Rust) | 1.219 | 671 |
+| Sistemas | Windows y Mac | Windows y Mac |
+
+Defectos encontrados y corregidos entre las dos apps: 18 grupos. Llegar a esta versión tomó más de 70 horas de
+trabajo: inventario del original, conversión a Windows y Mac, corrección de defectos y la versión Z.
+
+## Algunas diferencias con el original
+
+- **Cerrar la ventana de Calendario Z** la manda a la bandeja junto al reloj. Desde ahí se abre o se sale; hay un botón
+  "Salir del todo" y un interruptor "Abrir al iniciar sesión".
+- **Mapa Z arranca vacío** y reabre el último mapa trabajado. Las plantillas (Mapa de Claridad, Tu negocio, Tu trabajo, Tu camino)
+  son archivos que se abren.
+- **Un lienzo muy grande se exporta a PNG** a menor escala en vez de fallar.
+- **La biblioteca dice "en este equipo"** y no "en este Mac".
+- **Las dos apps se conectan:** Mapa Z muestra los eventos del día y las tareas de Calendario Z, y lo abre.
+- **Cada app se puede manejar desde un asistente de IA** por MCP y por una API local, con confirmación para borrar.
+- **En Windows, Ctrl+S también confirma el texto** que se está editando.

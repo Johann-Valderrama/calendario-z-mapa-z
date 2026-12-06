@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Calendario Z",
+  "mainBinaryName": "sfcal",
+  "version": "0.1.2",
+  "identifier": "app.kitz.calendarioz",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "title": "Calendario Z", "width": 1440, "height": 920, "center": true, "minWidth": 1040, "minHeight": 640 }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico", "icons/icon.icns"],
+    "shortDescription": "Calendario con Google y Todoist",
+    "longDescription": "Calendario Z: un calendario de escritorio con tus eventos de Google Calendar y tus tareas de Todoist.",
+    "macOS": {
+      "minimumSystemVersion": "15.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "wix": {
+        "upgradeCode": "e122bf3e-3acd-49ad-afe7-2461d2d645fa",
+        "language": {
+          "es-ES": {
+            "localePath": "instalador/es-ES.wxl"
+          }
+        },
+        "template": "instalador/main.wxs"
+      }
+    }
+  }
+}

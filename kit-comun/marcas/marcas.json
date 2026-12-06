@@ -1,0 +1,50 @@
+{
+  "formato": 1,
+  "apps": {
+    "sfmap": {
+      "ruta": "sfmap-windows/app",
+      "idioma": "es",
+      "progId": "kitzmapaz",
+      "marcas": {
+        "z": {
+          "modoVite": "interna",
+          "porDefecto": true,
+          "conf": "tauri.conf.json",
+          "wxl": "es-ES.wxl",
+          "icono": "icons",
+          "nombre": "Mapa Z",
+          "binario": "sfmap",
+          "identifier": "app.kitz.mapaz",
+          "upgradeCode": "9569b0e7-227d-4754-bbeb-1aa4081cdcaa",
+          "carpetaDatos": "mapa-z",
+          "tituloVentana": "Mapa Z",
+          "descripcionLarga": "Mapa Z: un lienzo para ordenar ideas, procesos y planes de tu negocio.",
+          "asociacion": { "extension": "sfmap", "nombre": "Mapa Z", "descripcion": "Lienzo de Mapa Z" }
+        }
+      }
+    },
+    "sfcal": {
+      "ruta": "sfcal-windows/app",
+      "idioma": "es",
+      "progId": null,
+      "marcas": {
+        "z": {
+          "modoVite": "interna",
+          "porDefecto": true,
+          "conf": "tauri.conf.json",
+          "wxl": "es-ES.wxl",
+          "icono": "icons",
+          "nombre": "Calendario Z",
+          "binario": "sfcal",
+          "binarioMac": "Calendario Z",
+          "identifier": "app.kitz.calendarioz",
+          "upgradeCode": "e122bf3e-3acd-49ad-afe7-2461d2d645fa",
+          "carpetaDatos": "calendario-z",
+          "tituloVentana": "Calendario Z",
+          "descripcionLarga": "Calendario Z: un calendario de escritorio con tus eventos de Google Calendar y tus tareas de Todoist.",
+          "asociacion": null
+        }
+      }
+    }
+  }
+}

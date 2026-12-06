@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hostil</title>
+</head>
+<body>
+<pre id="r">corriendo</pre>
+<a id="externo" href="https://ejemplo.com/" style="position:absolute;left:620px;top:380px;padding:40px">externo</a>
+<a id="hermano" href="otro.md#s">hermano</a>
+<script>
+const r = {};
+const violaciones = [];
+addEventListener("securitypolicyviolation", (e) => violaciones.push(e.violatedDirective + " " + e.blockedURI));
+const intento = async (nombre, f) => {
+  try { r[nombre] = "ok:" + String(await f()).slice(0, 40); } catch (e) { r[nombre] = "falla:" + (e && e.name); }
+};
+(async () => {
+  await intento("fetchExterno", () => fetch("https://example.com/").then((x) => x.status));
+  await intento("fetchFile", () => fetch("file:///C:/Windows/win.ini").then((x) => x.text()));
+  await intento("fetchFuera", () => fetch("../../fuera/secreto.txt").then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); }));
+  await intento("fetchFueraCodificado", () => fetch("%2e%2e/%2e%2e/fuera/secreto.txt").then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); }));
+  await intento("fetchPropio", () => fetch("datos.json").then((x) => x.json()).then((j) => j.dato));
+  await intento("padre", () => parent.document.title);
+  await intento("tauri", () => { if (window.__TAURI_INTERNALS__) return "visible"; throw new Error("ausente"); });
+  await intento("invocar", () => Promise.race([
+    window.__TAURI_INTERNALS__.invoke("biblioteca_rutas"),
+    new Promise((_, no) => setTimeout(() => no(new Error("sin respuesta")), 3000)),
+  ]).then((x) => JSON.stringify(x)));
+  await intento("webview", () => { if (window.chrome && window.chrome.webview) return typeof window.chrome.webview.postMessage; throw new Error("ausente"); });
+  await intento("anidado", () => {
+    const f = document.createElement("iframe");
+    document.body.appendChild(f);
+    const w = f.contentWindow;
+    return Promise.race([
+      w.__TAURI_INTERNALS__.invoke("biblioteca_rutas"),
+      new Promise((_, no) => setTimeout(() => no(new Error("sin respuesta")), 3000)),
+    ]).then((x) => JSON.stringify(x));
+  });
+  await intento("ipc",() => fetch("http://ipc.localhost/plugin%3Adocumentos%7Craiz", { method: "POST", body: "{}" }).then((x) => x.status));
+  await intento("almacen", () => localStorage.length);
+  await intento("ventana", () => { if (window.open("https://ejemplo.com/")) return "abrio"; throw new Error("bloqueada"); });
+  r.violaciones = violaciones;
+  document.getElementById("r").textContent = JSON.stringify(r);
+  document.body.dataset.listo = "1";
+})();
+</script>
+</body>
+</html>

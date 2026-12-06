@@ -1,0 +1,370 @@
+{
+ "format": "sfmap",
+ "version": 1,
+ "kind": "canvas",
+ "name": "Prueba 1h: tablas y superposiciones",
+ "document": {
+  "schemaVersion": 4,
+  "camera": {
+   "x": 510,
+   "y": 240,
+   "zoom": 1
+  },
+  "elements": [
+   {
+    "id": "tabla-1",
+    "type": "table",
+    "x": 0,
+    "y": 0,
+    "width": 560,
+    "height": 190,
+    "rotation": 0,
+    "zIndex": 1,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "cells": [
+     [
+      "Concepto",
+      "Plan",
+      "Precio",
+      "Estado"
+     ],
+     [
+      "Diseño de logo",
+      "Básico",
+      "$ 120",
+      "Listo"
+     ],
+     [
+      "Sitio web de una página con un texto muy largo que se sale",
+      "Pro",
+      "$ 980",
+      "En curso"
+     ],
+     [
+      "Mantenimiento",
+      "",
+      "$ 45",
+      "Pausa"
+     ],
+     [
+      "Ñandú, café y piñata",
+      "Mínimo",
+      "$ 7",
+      "Listo"
+     ]
+    ],
+    "headerRow": true,
+    "colWidths": [
+     120,
+     200,
+     140,
+     100
+    ],
+    "rowHeight": 38,
+    "style": {
+     "family": "montserrat",
+     "weight": 500,
+     "size": 15
+    }
+   },
+   {
+    "id": "tabla-2",
+    "type": "table",
+    "x": 640,
+    "y": 0,
+    "width": 360,
+    "height": 150,
+    "rotation": 0,
+    "zIndex": 1,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "cells": [
+     [
+      "uno",
+      "dos",
+      "tres"
+     ],
+     [
+      "cuatro",
+      "cinco",
+      "seis"
+     ],
+     [
+      "siete",
+      "ocho",
+      "nueve"
+     ]
+    ],
+    "colWidths": [
+     100,
+     50,
+     50
+    ],
+    "style": {
+     "family": "montserrat",
+     "weight": 600,
+     "size": 18,
+     "italic": true,
+     "letterSpacing": 1.5
+    }
+   },
+   {
+    "id": "tabla-3",
+    "type": "table",
+    "x": 0,
+    "y": 260,
+    "width": 300,
+    "height": 114,
+    "rotation": 0.12,
+    "zIndex": 1,
+    "opacity": 0.6,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "cells": [
+     [
+      "Col A",
+      "Col B",
+      "Col C"
+     ],
+     [
+      "a1",
+      "b1",
+      "c1"
+     ],
+     [
+      "a2",
+      "b2",
+      "c2"
+     ]
+    ],
+    "headerRow": true,
+    "rowHeight": 38,
+    "style": {
+     "family": "jetbrains-mono",
+     "weight": 400,
+     "size": 13
+    }
+   },
+   {
+    "id": "tabla-4",
+    "type": "table",
+    "x": 640,
+    "y": 175,
+    "width": 200,
+    "height": 76,
+    "rotation": 0,
+    "zIndex": 1,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "cells": [
+     [
+      "sin estilo",
+      "16/500"
+     ],
+     [
+      "fila 2",
+      "x"
+     ]
+    ]
+   },
+   {
+    "id": "forma-a",
+    "type": "shape",
+    "x": 380,
+    "y": 270,
+    "width": 160,
+    "height": 80,
+    "rotation": 0,
+    "zIndex": 2,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "shape": "rect",
+    "role": "card",
+    "text": [
+     {
+      "kind": "title",
+      "text": "Caja A",
+      "lines": [
+       "Caja A"
+      ],
+      "x": 16,
+      "y": 26,
+      "width": 128,
+      "height": 28,
+      "style": {
+       "family": "montserrat",
+       "weight": 700,
+       "size": 20
+      }
+     }
+    ]
+   },
+   {
+    "id": "forma-b",
+    "type": "shape",
+    "x": 640,
+    "y": 270,
+    "width": 160,
+    "height": 80,
+    "rotation": 0,
+    "zIndex": 2,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "shape": "ellipse",
+    "role": "card",
+    "text": [
+     {
+      "kind": "title",
+      "text": "Caja B",
+      "lines": [
+       "Caja B"
+      ],
+      "x": 16,
+      "y": 26,
+      "width": 128,
+      "height": 28,
+      "style": {
+       "family": "montserrat",
+       "weight": 700,
+       "size": 20
+      }
+     }
+    ]
+   },
+   {
+    "id": "forma-link",
+    "type": "shape",
+    "x": 860,
+    "y": 270,
+    "width": 160,
+    "height": 80,
+    "rotation": 0,
+    "zIndex": 2,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "shape": "rect",
+    "role": "sticky",
+    "link": "https://example.com",
+    "text": [
+     {
+      "kind": "title",
+      "text": "Con enlace",
+      "lines": [
+       "Con enlace"
+      ],
+      "x": 16,
+      "y": 26,
+      "width": 128,
+      "height": 28,
+      "style": {
+       "family": "montserrat",
+       "weight": 700,
+       "size": 18
+      }
+     }
+    ]
+   },
+   {
+    "id": "conector-1",
+    "type": "connector",
+    "x": 540,
+    "y": 310,
+    "width": 180,
+    "height": 110,
+    "rotation": 0,
+    "zIndex": 0,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "kind": "flujo",
+    "fromId": "forma-a",
+    "toId": "forma-b",
+    "routing": "ortogonal",
+    "points": [
+     {
+      "x": 540,
+      "y": 310
+     },
+     {
+      "x": 590,
+      "y": 310
+     },
+     {
+      "x": 590,
+      "y": 420
+     },
+     {
+      "x": 720,
+      "y": 420
+     },
+     {
+      "x": 720,
+      "y": 350
+     }
+    ],
+    "waypoints": [
+     {
+      "x": 590,
+      "y": 310
+     },
+     {
+      "x": 590,
+      "y": 420
+     },
+     {
+      "x": 720,
+      "y": 420
+     }
+    ]
+   },
+   {
+    "id": "texto-1",
+    "type": "text",
+    "x": 380,
+    "y": 450,
+    "width": 300,
+    "height": 30,
+    "rotation": 0,
+    "zIndex": 3,
+    "opacity": 1,
+    "locked": false,
+    "version": 1,
+    "createdAt": 1790092570390,
+    "updatedAt": 1790092570390,
+    "text": "Bloque de texto libre",
+    "lines": [
+     "Bloque de texto libre"
+    ],
+    "align": "left",
+    "style": {
+     "family": "montserrat",
+     "weight": 600,
+     "size": 22
+    }
+   }
+  ]
+ }
+}

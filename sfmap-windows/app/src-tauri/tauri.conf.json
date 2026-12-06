@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mapa Z",
+  "mainBinaryName": "sfmap",
+  "version": "0.1.1",
+  "identifier": "app.kitz.mapaz",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Mapa Z",
+        "width": 1280,
+        "height": 800
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "sfmap"
+        ],
+        "name": "Mapa Z",
+        "description": "Lienzo de Mapa Z",
+        "role": "Editor",
+        "mimeType": "application/json"
+      }
+    ],
+    "shortDescription": "Lienzo de ideas y mapas",
+    "longDescription": "Mapa Z: un lienzo para ordenar ideas, procesos y planes de tu negocio.",
+    "macOS": {
+      "minimumSystemVersion": "15.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "wix": {
+        "upgradeCode": "9569b0e7-227d-4754-bbeb-1aa4081cdcaa",
+        "language": {
+          "es-ES": {
+            "localePath": "instalador/es-ES.wxl"
+          }
+        },
+        "template": "instalador/main.wxs"
+      }
+    }
+  }
+}

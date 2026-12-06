@@ -1,0 +1,1207 @@
+{
+  "casos" : [
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26"
+      ],
+      "hi" : 500,
+      "lo" : 350,
+      "marcas" : [
+        350,
+        400,
+        450,
+        500
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ]
+      },
+      "paso" : 50,
+      "rotulos" : [
+        "350",
+        "400",
+        "450",
+        "500"
+      ],
+      "rotulosMoneda" : [
+        "$350",
+        "$400",
+        "$450",
+        "$500"
+      ],
+      "serie" : "plana",
+      "valores" : [
+        437,
+        437,
+        437
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26"
+      ],
+      "hi" : 500,
+      "lo" : 350,
+      "marcas" : [
+        350,
+        400,
+        450,
+        500
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ]
+      },
+      "paso" : 50,
+      "rotulos" : [
+        "350",
+        "400",
+        "450",
+        "500"
+      ],
+      "rotulosMoneda" : [
+        "$350",
+        "$400",
+        "$450",
+        "$500"
+      ],
+      "serie" : "plana",
+      "valores" : [
+        437,
+        437,
+        437
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26"
+      ],
+      "hi" : 1,
+      "lo" : -1,
+      "marcas" : [
+        -1,
+        0,
+        1
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ]
+      },
+      "paso" : 1,
+      "rotulos" : [
+        "−1",
+        "0",
+        "1"
+      ],
+      "rotulosMoneda" : [
+        "−$1",
+        "$0",
+        "$1"
+      ],
+      "serie" : "plana-cero",
+      "valores" : [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26"
+      ],
+      "hi" : 1,
+      "lo" : -1,
+      "marcas" : [
+        -1,
+        -0.5,
+        0,
+        0.5,
+        1
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          }
+        ]
+      },
+      "paso" : 0.5,
+      "rotulos" : [
+        "−1.0",
+        "−0.5",
+        "0.0",
+        "0.5",
+        "1.0"
+      ],
+      "rotulosMoneda" : [
+        "−$1.0",
+        "−$0.5",
+        "$0.0",
+        "$0.5",
+        "$1.0"
+      ],
+      "serie" : "plana-cero",
+      "valores" : [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27"
+      ],
+      "hi" : -0,
+      "lo" : -15,
+      "marcas" : [
+        -15,
+        -10,
+        -5,
+        0
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ]
+      },
+      "paso" : 5,
+      "rotulos" : [
+        "−15",
+        "−10",
+        "−5",
+        "0"
+      ],
+      "rotulosMoneda" : [
+        "−$15",
+        "−$10",
+        "−$5",
+        "$0"
+      ],
+      "serie" : "negativa",
+      "valores" : [
+        -5,
+        -12,
+        -3,
+        -8
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27"
+      ],
+      "hi" : -0,
+      "lo" : -15,
+      "marcas" : [
+        -15,
+        -10,
+        -5,
+        0
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ]
+      },
+      "paso" : 5,
+      "rotulos" : [
+        "−15",
+        "−10",
+        "−5",
+        "0"
+      ],
+      "rotulosMoneda" : [
+        "−$15",
+        "−$10",
+        "−$5",
+        "$0"
+      ],
+      "serie" : "negativa",
+      "valores" : [
+        -5,
+        -12,
+        -3,
+        -8
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : -18,
+      "lo" : -22,
+      "marcas" : [
+        -22,
+        -20,
+        -18
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 2,
+      "rotulos" : [
+        "−22",
+        "−20",
+        "−18"
+      ],
+      "rotulosMoneda" : [
+        "−$22",
+        "−$20",
+        "−$18"
+      ],
+      "serie" : "plana-negativa",
+      "valores" : [
+        -20,
+        -20
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : -18,
+      "lo" : -22,
+      "marcas" : [
+        -22,
+        -21,
+        -20,
+        -19,
+        -18
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 1,
+      "rotulos" : [
+        "−22",
+        "−21",
+        "−20",
+        "−19",
+        "−18"
+      ],
+      "rotulosMoneda" : [
+        "−$22",
+        "−$21",
+        "−$20",
+        "−$19",
+        "−$18"
+      ],
+      "serie" : "plana-negativa",
+      "valores" : [
+        -20,
+        -20
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27"
+      ],
+      "hi" : 9500,
+      "lo" : 8000,
+      "marcas" : [
+        8000,
+        8500,
+        9000,
+        9500
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ]
+      },
+      "paso" : 500,
+      "rotulos" : [
+        "8.000",
+        "8.500",
+        "9.000",
+        "9.500"
+      ],
+      "rotulosMoneda" : [
+        "$8.000",
+        "$8.500",
+        "$9.000",
+        "$9.500"
+      ],
+      "serie" : "creciente",
+      "valores" : [
+        8220,
+        8299,
+        9074,
+        9157
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27"
+      ],
+      "hi" : 9500,
+      "lo" : 8000,
+      "marcas" : [
+        8000,
+        8500,
+        9000,
+        9500
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          },
+          {
+            "indice" : 3,
+            "rotulo" : "27 ago"
+          }
+        ]
+      },
+      "paso" : 500,
+      "rotulos" : [
+        "8.000",
+        "8.500",
+        "9.000",
+        "9.500"
+      ],
+      "rotulosMoneda" : [
+        "$8.000",
+        "$8.500",
+        "$9.000",
+        "$9.500"
+      ],
+      "serie" : "creciente",
+      "valores" : [
+        8220,
+        8299,
+        9074,
+        9157
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27",
+        "2026-08-28",
+        "2026-08-29",
+        "2026-08-30"
+      ],
+      "hi" : 8,
+      "lo" : 0,
+      "marcas" : [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 6,
+            "rotulo" : "30 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          },
+          {
+            "indice" : 4,
+            "rotulo" : "28 ago"
+          },
+          {
+            "indice" : 5,
+            "rotulo" : "29 ago"
+          },
+          {
+            "indice" : 6,
+            "rotulo" : "30 ago"
+          }
+        ]
+      },
+      "paso" : 2,
+      "rotulos" : [
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "rotulosMoneda" : [
+        "$0",
+        "$2",
+        "$4",
+        "$6",
+        "$8"
+      ],
+      "serie" : "creciente-7",
+      "valores" : [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27",
+        "2026-08-28",
+        "2026-08-29",
+        "2026-08-30"
+      ],
+      "hi" : 8,
+      "lo" : 0,
+      "marcas" : [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 6,
+            "rotulo" : "30 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          },
+          {
+            "indice" : 2,
+            "rotulo" : "26 ago"
+          },
+          {
+            "indice" : 4,
+            "rotulo" : "28 ago"
+          },
+          {
+            "indice" : 5,
+            "rotulo" : "29 ago"
+          },
+          {
+            "indice" : 6,
+            "rotulo" : "30 ago"
+          }
+        ]
+      },
+      "paso" : 2,
+      "rotulos" : [
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "rotulosMoneda" : [
+        "$0",
+        "$2",
+        "$4",
+        "$6",
+        "$8"
+      ],
+      "serie" : "creciente-7",
+      "valores" : [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24"
+      ],
+      "hi" : 50,
+      "lo" : 35,
+      "marcas" : [
+        35,
+        40,
+        45,
+        50
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+
+        ],
+        "300" : [
+
+        ]
+      },
+      "paso" : 5,
+      "rotulos" : [
+        "35",
+        "40",
+        "45",
+        "50"
+      ],
+      "rotulosMoneda" : [
+        "$35",
+        "$40",
+        "$45",
+        "$50"
+      ],
+      "serie" : "un-punto",
+      "valores" : [
+        42
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24"
+      ],
+      "hi" : 50,
+      "lo" : 35,
+      "marcas" : [
+        35,
+        40,
+        45,
+        50
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+
+        ],
+        "300" : [
+
+        ]
+      },
+      "paso" : 5,
+      "rotulos" : [
+        "35",
+        "40",
+        "45",
+        "50"
+      ],
+      "rotulosMoneda" : [
+        "$35",
+        "$40",
+        "$45",
+        "$50"
+      ],
+      "serie" : "un-punto",
+      "valores" : [
+        42
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : 0.10000000000000001,
+      "lo" : 0,
+      "marcas" : [
+        0,
+        0.050000000000000003,
+        0.10000000000000001
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 0.050000000000000003,
+      "rotulos" : [
+        "0.00",
+        "0.05",
+        "0.10"
+      ],
+      "rotulosMoneda" : [
+        "$0.00",
+        "$0.05",
+        "$0.10"
+      ],
+      "serie" : "decimales",
+      "valores" : [
+        0.02,
+        0.089999999999999997
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : 0.10000000000000001,
+      "lo" : 0.02,
+      "marcas" : [
+        0.02,
+        0.040000000000000001,
+        0.059999999999999998,
+        0.080000000000000002,
+        0.10000000000000001
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 0.02,
+      "rotulos" : [
+        "0.02",
+        "0.04",
+        "0.06",
+        "0.08",
+        "0.10"
+      ],
+      "rotulosMoneda" : [
+        "$0.02",
+        "$0.04",
+        "$0.06",
+        "$0.08",
+        "$0.10"
+      ],
+      "serie" : "decimales",
+      "valores" : [
+        0.02,
+        0.089999999999999997
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : 1200000,
+      "lo" : 1000000,
+      "marcas" : [
+        1000000,
+        1100000,
+        1200000
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 100000,
+      "rotulos" : [
+        "1000k",
+        "1100k",
+        "1200k"
+      ],
+      "rotulosMoneda" : [
+        "$1000k",
+        "$1100k",
+        "$1200k"
+      ],
+      "serie" : "grande",
+      "valores" : [
+        1000000,
+        1200000
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : 1200000,
+      "lo" : 1000000,
+      "marcas" : [
+        1000000,
+        1050000,
+        1100000,
+        1150000,
+        1200000
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 50000,
+      "rotulos" : [
+        "1000k",
+        "1050k",
+        "1100k",
+        "1150k",
+        "1200k"
+      ],
+      "rotulosMoneda" : [
+        "$1000k",
+        "$1050k",
+        "$1100k",
+        "$1150k",
+        "$1200k"
+      ],
+      "serie" : "grande",
+      "valores" : [
+        1000000,
+        1200000
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : 5,
+      "lo" : -5,
+      "marcas" : [
+        -5,
+        0,
+        5
+      ],
+      "marcasDeseadas" : 3,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 5,
+      "rotulos" : [
+        "−5",
+        "0",
+        "5"
+      ],
+      "rotulosMoneda" : [
+        "−$5",
+        "$0",
+        "$5"
+      ],
+      "serie" : "cruza-cero",
+      "valores" : [
+        -5,
+        3
+      ]
+    },
+    {
+      "fechas" : [
+        "2026-08-24",
+        "2026-08-25"
+      ],
+      "hi" : 4,
+      "lo" : -6,
+      "marcas" : [
+        -6,
+        -4,
+        -2,
+        0,
+        2,
+        4
+      ],
+      "marcasDeseadas" : 4,
+      "marcasX" : {
+        "60" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ],
+        "300" : [
+          {
+            "indice" : 0,
+            "rotulo" : "24 ago"
+          },
+          {
+            "indice" : 1,
+            "rotulo" : "25 ago"
+          }
+        ]
+      },
+      "paso" : 2,
+      "rotulos" : [
+        "−6",
+        "−4",
+        "−2",
+        "0",
+        "2",
+        "4"
+      ],
+      "rotulosMoneda" : [
+        "−$6",
+        "−$4",
+        "−$2",
+        "$0",
+        "$2",
+        "$4"
+      ],
+      "serie" : "cruza-cero",
+      "valores" : [
+        -5,
+        3
+      ]
+    }
+  ],
+  "locale" : "en_CO",
+  "origen" : "referencia"
+}

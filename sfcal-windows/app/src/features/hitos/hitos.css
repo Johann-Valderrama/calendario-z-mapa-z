@@ -1,0 +1,24 @@
+.sfhi-banda {
+  position: relative; box-sizing: border-box; height: var(--objetivo-banda); flex: none; padding: 7px 16px; display: flex; align-items: flex-start;
+  gap: 8px; overflow: hidden; font-family: var(--sf-font);
+  background: color-mix(in srgb, var(--sf-surface) 60%, transparent);
+}
+html[data-tema="claro"] .sfhi-banda { background: color-mix(in srgb, var(--sf-surface) 50%, transparent); }
+.sfhi-banda[hidden] { display: none; }
+.sfhi-banda::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--sf-border); }
+
+.sfhi-chip {
+  --tinte: var(--sf-accent); display: flex; align-items: center; flex: 0 1 auto; min-width: 0; box-sizing: border-box; height: var(--objetivo-chip);
+  border-radius: 6px; background: color-mix(in srgb, var(--tinte) 10%, transparent);
+}
+html[data-tema="claro"] .sfhi-chip { background: color-mix(in srgb, var(--tinte) 8%, transparent); }
+.sfhi-chip[data-tinte="gold"] { --tinte: var(--sf-gold); }
+.sfhi-barra { flex: none; width: 3px; height: 15px; border-radius: 1.5px; background: var(--tinte); }
+.sfhi-cuerpo { display: flex; align-items: center; gap: 7px; padding: 0 8px; min-width: 0; }
+.sfhi-nivel {
+  flex: none; width: calc(var(--sfhi-letras) * 6.1667px); font: 800 9px/12px var(--sf-font-mono); letter-spacing: var(--sfhi-tracking, 1.2px);
+  color: var(--tinte); white-space: nowrap;
+}
+.sfhi-titulo {
+  font: 600 11.5px/15px var(--sf-font); color: var(--sf-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}

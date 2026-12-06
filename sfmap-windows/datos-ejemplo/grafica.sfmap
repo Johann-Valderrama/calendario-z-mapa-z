@@ -1,0 +1,22 @@
+{
+ "format": "sfmap",
+ "version": 1,
+ "kind": "canvas",
+ "name": "Prueba 3b: graficas",
+ "document": {
+  "schemaVersion": 4,
+  "camera": { "x": 700, "y": 600, "zoom": 1 },
+  "elements": [
+   { "id": "g1", "type": "shape", "shape": "rect", "role": "card", "tint": "ambar", "x": 0, "y": 0, "width": 1000, "height": 700, "rotation": 0, "zIndex": 1, "opacity": 1, "locked": false, "version": 1,
+     "mecanismo": { "tipo": "grafica", "unidad": "", "x0": 2020, "x1": 2026, "y1": 16,
+       "marcasY": [ { "v": 1, "t": "1 hora" }, { "v": 8, "t": "8 horas" } ],
+       "puntos": [ { "x": 2020, "y": 0, "rotulo": "A" }, { "x": 2023, "y": 8, "rotulo": "B" }, { "x": 2026, "y": 16, "rotulo": "C" } ] } },
+   { "id": "g2", "type": "shape", "shape": "rect", "role": "card", "tint": "verde", "x": 0, "y": 760, "width": 900, "height": 560, "rotation": 0, "zIndex": 2, "opacity": 1, "locked": false, "version": 1,
+     "mecanismo": { "tipo": "grafica", "unidad": "de trabajo autónomo", "rotulo": "Fuente: mediciones propias",
+       "marcasY": [ { "v": 0.5, "t": "30 min" }, { "v": 2, "t": "2 h" }, { "v": 6, "t": "6 h" } ],
+       "puntos": [ { "x": 2021.5, "y": 0.25, "rotulo": "Modelo uno" }, { "x": 2023, "y": 2.25, "rotulo": "Modelo dos", "apagado": true }, { "x": 2024.2, "y": 6, "rotulo": "Modelo tres" } ] } },
+   { "id": "g3", "type": "shape", "shape": "rect", "role": "card", "x": 1060, "y": 0, "width": 500, "height": 400, "rotation": 0, "zIndex": 3, "opacity": 1, "locked": false, "version": 1,
+     "mecanismo": { "tipo": "grafica", "puntos": [ { "x": 2025, "y": 3, "rotulo": "Solo" } ] } }
+  ]
+ }
+}

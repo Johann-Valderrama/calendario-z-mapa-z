@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Solo Mac: tauri lo combina con el Info.plist que genera. sfmap está en español; sin esto el bundle dice
+  CFBundleDevelopmentRegion = English y los ítems que pone el sistema en los menús (Escritura, pantalla completa)
+  salen en inglés.
+-->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>es</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>es</string>
+  </array>
+</dict>
+</plist>

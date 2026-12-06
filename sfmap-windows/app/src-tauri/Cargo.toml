@@ -1,0 +1,30 @@
+[package]
+name = "sfmap"
+version = "0.1.1"
+description = "sfmap"
+edition = "2021"
+
+[lib]
+name = "sfmap_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "~2.12", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+uuid = { version = "1", features = ["v4"] }
+tauri-plugin-dialog = "=2.8.4"
+sha2 = "=0.10.9"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }
+
+[target."cfg(target_os = \"macos\")".dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSPasteboard"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSData", "NSString"] }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_Security", "Win32_System_Memory"] }
+webview2-com = "=0.39.1"
+windows = "=0.62.2"

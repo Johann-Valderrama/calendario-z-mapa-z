@@ -1,0 +1,29 @@
+.sfag-raiz { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; font-family: var(--sf-font); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--sf-text-muted) 55%, transparent) transparent; }
+.sfag-lista { box-sizing: border-box; padding: 6px calc(18px - var(--sf-barra, 0px)) 0 18px; display: flex; flex-direction: column; align-items: stretch; }
+.sfag-relleno { height: var(--objetivo-relleno); flex: none; }
+.sfag-dia { display: flex; flex-direction: column; gap: 3px; flex: none; }
+.sfag-cab { display: flex; align-items: center; gap: 8px; padding: 14px 0 4px; }
+.sfag-num {
+  width: var(--objetivo-boton); height: var(--objetivo-boton); border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+  font: 800 15px/1 var(--sf-font); color: var(--sf-text-primary); background: var(--sf-card);
+}
+.sfag-etiqueta { font: 700 12.5px/1.2 var(--sf-font); color: var(--sf-text-secondary); white-space: nowrap; }
+.sfag-dia[data-hoy] .sfag-num { color: var(--sf-on-accent); background: var(--sf-accent); box-shadow: 0 0 6px color-mix(in srgb, var(--sf-accent) 50%, transparent); }
+.sfag-dia[data-hoy] .sfag-etiqueta { color: var(--sf-accent); }
+.sfag-hoy {
+  padding: 1.5px 5px; border-radius: 999px; font: 800 8.5px/1.2 var(--sf-font-mono); color: var(--sf-accent);
+  background: color-mix(in srgb, var(--sf-accent) 15%, transparent);
+}
+.sfag-fila { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sfag-hora { width: 96px; flex: none; text-align: right; font: 600 10.5px/1.2 var(--sf-font-mono); color: var(--sf-text-muted); white-space: nowrap; }
+.sfag-evento {
+  appearance: none; background: none; border: 0; margin: 0; padding: 4px 0; width: 100%; font: inherit; color: inherit;
+  cursor: default; text-align: left;
+}
+.sfag-evento[data-pendiente] { opacity: 0.55; }
+.sfag-barra { width: 3px; height: 16px; border-radius: 1.5px; flex: none; }
+.sfag-titulo { font: 600 12.5px/1.2 var(--sf-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sfag-cal { margin-left: auto; padding-left: 10px; flex: none; font: 400 10px/1.2 var(--sf-font); color: color-mix(in srgb, var(--sf-text-muted) 80%, transparent); white-space: nowrap; }
+.sfag-tarea { padding: 2px 0; }
+.sfag-pastilla { max-width: 460px; min-width: 0; flex: 0 1 auto; }
+.sfag-linea { height: 1px; flex: none; margin-top: 10px; background: var(--sf-grid); }

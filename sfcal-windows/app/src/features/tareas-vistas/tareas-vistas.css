@@ -1,0 +1,43 @@
+
+.sftv-pastilla-caja { width: 100%; box-sizing: border-box; }
+
+.sftv-tarea {
+  --sftv-radio: 6px; --sftv-borde: 50%;
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 5px; min-width: 0;
+  border-radius: var(--sftv-radio); background: color-mix(in srgb, var(--sf-accent) 7%, transparent);
+  color: var(--sf-text-primary); font-family: var(--sf-font); cursor: default; user-select: none; -webkit-user-select: none;
+}
+html[data-tema="claro"] .sftv-tarea { background: color-mix(in srgb, var(--sf-accent) 6%, transparent); }
+.sftv-tarea[data-hecha] { opacity: 0.55; }
+.sftv-tarea.sftv-bloque { position: absolute; padding: 0 6px; }
+.sftv-pastilla { --sftv-radio: 5px; --sftv-borde: 45%; width: 100%; padding: 3px 6px; }
+.sftv-pastilla.sftv-compacta { --sftv-radio: 4px; padding: 2px 4px; }
+
+.sftv-borde { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sftv-borde rect {
+  x: 0.5px; y: 0.5px; width: calc(100% - 1px); height: calc(100% - 1px); rx: calc(var(--sftv-radio) - 0.5px);
+  fill: none; stroke: color-mix(in srgb, var(--sf-accent) var(--sftv-borde), transparent); stroke-width: 1px; stroke-dasharray: 3 2.5;
+}
+
+.sftv-check {
+  appearance: none; background: none; border: 0; margin: 0; padding: 3px; flex: none; line-height: 0; cursor: default;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 10px;
+}
+.sftv-check svg { width: 1.2615em; height: 1.2615em; display: block; }
+.sftv-compacta .sftv-check svg { height: 1.1923em; }
+.sftv-check svg:last-child { display: none; }
+.sftv-check:hover svg:last-child, .sftv-check[data-hecha] svg:last-child { display: block; }
+.sftv-check:hover svg:first-child, .sftv-check[data-hecha] svg:first-child { display: none; }
+
+.sftv-titulo {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2;
+  font-size: 10.5px; font-weight: 600; color: var(--sf-text-primary);
+}
+.sftv-compacta .sftv-titulo { font-size: 9.5px; }
+.sftv-bloque .sftv-titulo { font-size: calc(10.5px * var(--sftv-fs, 1)); }
+.sftv-tarea[data-hecha] .sftv-titulo { text-decoration: line-through; text-decoration-color: var(--sf-text-muted); }
+.sftv-espacio { flex: 1 1 0; min-width: 0; }
+.sftv-hora {
+  flex: 0 1 auto; text-align: right; font: 500 calc(9px * var(--sftv-fs, 1)) / 1.2 var(--sf-font-mono);
+  color: var(--sf-text-muted);
+}

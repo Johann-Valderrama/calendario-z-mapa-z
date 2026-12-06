@@ -1,0 +1,26 @@
+.sfa-raiz { position: absolute; inset: 0; box-sizing: border-box; padding: 4px 6px 0; }
+.sfa-rejilla { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+.sfa-celda { position: relative; }
+.sfa-tarjeta {
+  position: absolute; left: 12px; top: 8px; width: calc(100% - 18px); height: calc(100% - 14px);
+  box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; align-items: stretch;
+  border-radius: 10px; background: color-mix(in srgb, var(--sf-surface) 70%, transparent);
+}
+:root[data-tema="oscuro"] .sfa-tarjeta { background: color-mix(in srgb, var(--sf-surface) 55%, transparent); }
+.sfa-tarjeta::after { content: ""; position: absolute; inset: -0.5px; border: 1px solid var(--sf-border); border-radius: 10.5px; pointer-events: none; }
+.sfa-boton { appearance: none; background: none; border: 0; margin: 0; padding: 0; font: inherit; color: inherit; cursor: default; text-align: inherit; }
+.sfa-mes { align-self: flex-start; margin-bottom: 5px; font: 700 14px/17px var(--sf-font); color: var(--sf-text-primary); white-space: nowrap; }
+.sfa-mes[data-actual="1"] { color: var(--sf-gold); }
+.sfa-letras { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 5px; }
+.sfa-letras span { text-align: center; font: 700 8.5px/10px var(--sf-font-mono); color: color-mix(in srgb, var(--sf-text-muted) 80%, transparent); }
+.sfa-semanas { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sfa-semana { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+.sfa-vacio { min-width: 0; }
+.sfa-dia { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5px; }
+.sfa-num {
+  width: var(--objetivo-dia); height: var(--objetivo-dia); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 500 11.5px/1 var(--sf-font); color: var(--sf-text-secondary);
+}
+.sfa-dia[data-hoy="1"] .sfa-num { font-weight: 800; color: var(--sf-on-accent); background: var(--sf-accent); }
+.sfa-punto { width: 3.5px; height: 3.5px; border-radius: 50%; }
+.sfa-dia[data-ocupado="1"] .sfa-punto { background: color-mix(in srgb, var(--sf-accent) 85%, transparent); }

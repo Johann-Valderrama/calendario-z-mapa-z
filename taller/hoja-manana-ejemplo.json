@@ -1,0 +1,29 @@
+{
+  "nota": "Lo que dice hoja-manana-ejemplo.png. \"Mañana\" es relativo al día de la corrida: aquí solo van hora y duración.",
+  "eventos": [
+    {
+      "titulo": "Llamada con el equipo",
+      "hora": "09:00",
+      "duracion_min": 30
+    },
+    {
+      "titulo": "Cita con el dentista",
+      "hora": "11:00",
+      "duracion_min": 45
+    },
+    {
+      "titulo": "Foco: escribir la propuesta",
+      "hora": "13:30",
+      "duracion_min": 90,
+      "foco": true
+    },
+    {
+      "titulo": "Entregar el informe",
+      "hora": "15:30",
+      "duracion_min": 20
+    }
+  ],
+  "soltar": [
+    "Ordenar los cables del escritorio"
+  ]
+}

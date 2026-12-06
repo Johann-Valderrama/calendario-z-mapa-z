@@ -1,0 +1,54 @@
+.sfcal-mes { display: flex; flex-direction: column; height: 100%; font-family: var(--sf-font); }
+.sfcal-mes__cabecera { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--objetivo-compacto); flex: none; }
+.sfcal-mes__cabecera > span {
+  font-size: 10.5px; font-weight: 700; line-height: 26px; text-align: center; color: var(--sf-text-muted);
+}
+.sfcal-mes__linea { height: 1px; flex: none; background: var(--sf-border); }
+.sfcal-mes__rejilla {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+
+.sfcal-mes__celda { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 0; }
+.sfcal-mes__celda[data-fuera-del-mes] { background: color-mix(in srgb, var(--sf-surface) 45%, transparent); }
+html[data-tema="claro"] .sfcal-mes__celda[data-fuera-del-mes] { background: color-mix(in srgb, var(--sf-surface) 55%, transparent); }
+.sfcal-mes__celda::before, .sfcal-mes__celda::after { content: ""; position: absolute; background: var(--sf-grid); pointer-events: none; }
+.sfcal-mes__celda::before { left: 0; right: 0; bottom: 0; height: 1px; }
+.sfcal-mes__celda::after { top: 0; bottom: 0; right: 0; width: 1px; }
+
+.sfcal-mes__fila-numero { display: flex; justify-content: flex-end; padding: 3px 4px 0 0; flex: none; }
+.sfcal-mes__numero {
+  width: var(--objetivo-campo); height: var(--objetivo-campo); border-radius: 50%; display: grid; place-items: center;
+  font-size: 11.5px; font-weight: 600; line-height: 1; color: var(--sf-text-secondary);
+}
+.sfcal-mes__celda[data-fuera-del-mes] .sfcal-mes__numero { color: color-mix(in srgb, var(--sf-text-muted) 40%, transparent); }
+.sfcal-mes__celda[data-hoy] .sfcal-mes__numero {
+  font-weight: 800; color: var(--sf-on-accent); background: var(--sf-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--sf-accent) 50%, transparent);
+}
+
+.sfcal-mes__pildora {
+  appearance: none; border: 0; margin: 0 3px; padding: 0 4px; height: 16px; flex: none; box-sizing: border-box;
+  display: flex; align-items: center; gap: 4px; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left; cursor: default;
+}
+.sfcal-mes__pildora[data-pendiente] { opacity: 0.55; }
+.sfcal-mes__pildora[data-todo-el-dia] { background: color-mix(in srgb, var(--cal) 20%, transparent); }
+html[data-tema="claro"] .sfcal-mes__pildora[data-todo-el-dia] { background: color-mix(in srgb, var(--cal) 15%, transparent); }
+.sfcal-mes__hora {
+  flex: none; width: var(--mes-ancho-hora, 25.9px); font-family: var(--sf-font-mono); font-size: 8.5px; font-weight: 700;
+  line-height: 12px; color: var(--sf-text-muted); white-space: nowrap; overflow: hidden;
+}
+.sfcal-mes__punto { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--cal); }
+.sfcal-mes__titulo {
+  flex: 0 1 auto; min-width: 0; font-size: 9.5px; font-weight: 600; line-height: 12px; color: var(--sf-text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sfcal-mes__pildora[data-todo-el-dia] .sfcal-mes__titulo { color: var(--titulo); }
+
+.sfcal-mes__tarea { flex: none; padding: 0 3px; }
+
+.sfcal-mes__mas {
+  appearance: none; border: 0; margin: 0; padding: 0 0 0 5px; background: transparent; align-self: flex-start; flex: none;
+  font: inherit; font-size: 9px; font-weight: 700; line-height: 11px; color: var(--sf-accent); cursor: default; text-align: left;
+}

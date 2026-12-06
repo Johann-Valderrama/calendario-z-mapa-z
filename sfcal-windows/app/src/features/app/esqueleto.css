@@ -1,0 +1,7 @@
+html, body { margin: 0; height: 100%; overflow: hidden; }
+.sfcal-esqueleto { display: flex; flex-direction: column; height: 100vh; position: relative; }
+.sfcal-esqueleto > [data-region="cuerpo"] { display: flex; flex: 1; min-height: 0; }
+.sfcal-esqueleto [data-region="lateral"][data-visible="false"] { display: none; }
+.sfcal-esqueleto [data-region="principal"] { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sfcal-esqueleto [data-region="contenido"] { flex: 1; min-height: 0; position: relative; }
+.sfcal-esqueleto > [data-region="superposiciones"] { position: absolute; inset: 0; pointer-events: none; z-index: 200; }

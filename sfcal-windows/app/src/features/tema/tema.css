@@ -1,0 +1,25 @@
+:root {
+  --objetivo-min: 28px;
+  --objetivo-boton: calc(var(--objetivo-min) - 1px);
+  --objetivo-compacto: calc(var(--objetivo-min) - 2px);
+  --objetivo-menu: calc(var(--objetivo-min) - 3px);
+  --objetivo-chip: calc(var(--objetivo-min) - 4px);
+  --objetivo-campo-hora: calc(var(--objetivo-min) - 4.5px);
+  --objetivo-dia: calc(var(--objetivo-min) - 5px);
+  --objetivo-campo: calc(var(--objetivo-min) - 6px);
+  --objetivo-mini: calc(var(--objetivo-min) - 8px);
+  --objetivo-relleno: calc(var(--objetivo-min) + 2px);
+  --objetivo-banda: calc(var(--objetivo-min) + 10px);
+}
+html { background: var(--sf-bg, #09090b); color-scheme: dark; }
+html[data-tema="claro"] { color-scheme: light; }
+body {
+  background: var(--sf-bg);
+  color: var(--sf-text-primary);
+  font-family: var(--sf-font);
+  -webkit-font-smoothing: antialiased;
+}
+html.sfcal-tema-animado, html.sfcal-tema-animado * {
+  transition: background-color 0.18s ease-in-out, color 0.18s ease-in-out, border-color 0.18s ease-in-out,
+    fill 0.18s ease-in-out, stroke 0.18s ease-in-out !important;
+}

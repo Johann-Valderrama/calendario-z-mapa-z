@@ -1,0 +1,56 @@
+@font-face {
+  font-family: "Caveat";
+  src: url("./assets/fuentes/Caveat%5Bwght%5D.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./assets/fuentes/CormorantGaramond%5Bwght%5D.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./assets/fuentes/CormorantGaramond-Italic%5Bwght%5D.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fuentes/JetBrainsMono%5Bwght%5D.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("./assets/fuentes/Montserrat%5Bwght%5D.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("./assets/fuentes/Montserrat-Italic%5Bwght%5D.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Roboto Slab";
+  src: url("./assets/fuentes/RobotoSlab%5Bwght%5D.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1b1b1f;
+}
+
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
