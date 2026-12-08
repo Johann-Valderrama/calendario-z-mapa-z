@@ -156,6 +156,40 @@ describe("proveedor falso local (C-10 sobre la caché)", () => {
     expect(app.tienda.totalEventos()).toBe(39);
   });
 
+  test("un pendiente se puede borrar; moverlo o editarlo avisa en vez de callar", async () => {
+    const app = await appDePrueba();
+    const t = app.tienda;
+    const pendiente = t.event("tmp-ejemplo-pendiente")!;
+    await app.escrituras.moverEvento(pendiente, h(10, 8), h(10, 9));
+    expect(t.banner).toMatch(/aún no se confirma en Google; podrás moverlo/);
+    await app.escrituras.actualizarEvento(pendiente, { title: "x", start: pendiente.start, end: pendiente.end, calendarId: pendiente.calendarId });
+    expect(t.banner).toMatch(/podrás editarlo/);
+    await app.escrituras.borrarEvento(pendiente);
+    expect(t.event("tmp-ejemplo-pendiente")).toBeNull();
+    expect(t.banner).toBe(`"${pendiente.summary}" eliminado`);
+  });
+
+  test("un pendiente con id propio se borra aunque Google no responda, y vuelve si Google lo rechaza", async () => {
+    let fallo: [OperacionRemota, string] | null = ["insertar", "sin conexión"];
+    const app = await appDePrueba();
+    const t = app.tienda;
+    const base = crearRemotoLocal(t, { fallar: (op) => (fallo && op === fallo[0] ? fallo[1] : null) });
+    const remoto = { ...base, clasificar: (e: unknown) => (String(e).includes("403") ? "rechazado" as const : String(e).includes("404") ? "no-existe" as const : "incierto" as const) };
+    app.ponerEscrituras(crearProveedorOptimista(t, remoto));
+    await app.escrituras.conResultado!.crearEvento({ id: "sfcodontologo", calendarId: PERSONAL, title: "Odontólogo", start: h(14, 9), end: h(14, 10), isAllDay: false });
+    expect(t.event("sfcodontologo")).toMatchObject({ pending: true });
+
+    fallo = ["borrar", "HTTP 403: sin permiso"];
+    await app.escrituras.borrarEvento(t.event("sfcodontologo")!);
+    expect(t.event("sfcodontologo")).toMatchObject({ pending: true });
+    expect(t.banner).toBe('Google rechazó eliminar "Odontólogo": HTTP 403: sin permiso');
+
+    fallo = ["borrar", "sin conexión"];
+    await app.escrituras.borrarEvento(t.event("sfcodontologo")!);
+    expect(t.event("sfcodontologo")).toBeNull();
+    expect(t.banner).toBe('"Odontólogo" eliminado');
+  });
+
   test("si 'Google' rechaza, cada operación vuelve atrás con su banner", async () => {
     let falla: OperacionRemota | null = null;
     const almacen = almacenMemoria();

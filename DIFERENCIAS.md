@@ -8,8 +8,8 @@ de código, corrige defectos y agrega funciones que el original no tenía.
 | | Mapa Z | Calendario Z |
 |---|---|---|
 | Funciones del original inventariadas, una por una | 435 | 595 |
-| Funciones que se comportan igual que el original | 386 | 493 |
-| Funciones con una diferencia conocida (por plataforma o a propósito) | 48 | 102 |
+| Funciones que se comportan igual que el original | 386 | 490 |
+| Funciones con una diferencia conocida (por plataforma o a propósito) | 48 | 105 |
 | Pruebas automáticas (TypeScript + Rust) | 1.219 | 671 |
 | Sistemas | Windows y Mac | Windows y Mac |
 
@@ -27,3 +27,5 @@ trabajo: inventario del original, conversión a Windows y Mac, corrección de de
 - **Las dos apps se conectan:** Mapa Z muestra los eventos del día y las tareas de Calendario Z, y lo abre.
 - **Cada app se puede manejar desde un asistente de IA** por MCP y por una API local, con confirmación para borrar.
 - **En Windows, Ctrl+S también confirma el texto** que se está editando.
+- **Un evento que Google aún no confirma (en gris) se puede eliminar.** En el original no pasaba nada al eliminarlo,
+  moverlo o editarlo. Ahora se elimina, y al moverlo o editarlo aparece un aviso de que falta sincronizar.

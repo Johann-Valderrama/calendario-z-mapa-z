@@ -85,6 +85,10 @@ export function crearProveedorOptimista(tienda: Tienda, remoto: RemotoEventos, o
     c === "incierto" ? { resultado: "incierto", idPrevisto, mensaje: texto(e) }
       : typeof c === "object" ? { resultado: "rechazado", mensaje: texto(e), reintentarEnS: c.limiteS }
         : { resultado: "rechazado", mensaje: texto(e) };
+  const sinConfirmar = (event: CalEvent, accion: string): ResultadoEscritura => {
+    tienda.showBanner(`"${event.summary}" aún no se confirma en Google; podrás ${accion} cuando se sincronice`);
+    return OMITIDO;
+  };
   const r: ProveedorConResultado = {
     async crearEvento(p) {
       const cal = tienda.calendar(p.calendarId);
@@ -126,7 +130,8 @@ export function crearProveedorOptimista(tienda: Tienda, remoto: RemotoEventos, o
     },
 
     async moverEvento(event, newStart, newEnd, o = {}) {
-      if (event.pending || !remoto.tieneCliente(event.accountId)) return OMITIDO;
+      if (!remoto.tieneCliente(event.accountId)) return OMITIDO;
+      if (event.pending) return sinConfirmar(event, "moverlo");
       const original = event;
       const moved: CalEvent = { ...event, start: newStart, end: newEnd, pending: true };
       tienda.upsertLocal(moved);
@@ -152,7 +157,8 @@ export function crearProveedorOptimista(tienda: Tienda, remoto: RemotoEventos, o
     },
 
     async actualizarEvento(event, c, o = {}) {
-      if (event.pending || !remoto.tieneCliente(event.accountId)) return OMITIDO;
+      if (!remoto.tieneCliente(event.accountId)) return OMITIDO;
+      if (event.pending) return sinConfirmar(event, "editarlo");
       const original = event;
       const cambiaCal = c.calendarId !== event.calendarId;
       const todoElDia = c.isAllDay ?? event.isAllDay;
@@ -193,21 +199,30 @@ export function crearProveedorOptimista(tienda: Tienda, remoto: RemotoEventos, o
     },
 
     async borrarEvento(event, o = {}) {
-      if (event.pending || !remoto.tieneCliente(event.accountId)) return OMITIDO;
+      if (!remoto.tieneCliente(event.accountId)) return OMITIDO;
       const original = event;
+      const eliminado = `"${event.summary}" eliminado`;
       tienda.removeLocal(event);
+      if (event.pending && event.id.startsWith("tmp-")) {
+        tienda.showBanner(eliminado);
+        await terminar();
+        return { resultado: "confirmado", evento: null };
+      }
       let res: ResultadoEscritura;
       try {
         await remoto.borrar({ calendarId: event.calendarId, accountId: event.accountId, eventId: event.id });
-        tienda.showBanner(`"${event.summary}" eliminado`);
+        tienda.showBanner(eliminado);
         res = { resultado: "confirmado", evento: null };
       } catch (e) {
         const k = clase(e);
-        if (k === "no-existe" && o.mantenerSiIncierto) {
+        if (k === "no-existe" && (o.mantenerSiIncierto || event.pending)) {
+          if (event.pending) tienda.showBanner(eliminado);
           res = { resultado: "confirmado", evento: null, yaBorrado: true };
         } else {
           res = fallo(k, e, event.id);
-          if (!(k === "incierto" && o.mantenerSiIncierto)) {
+          if (k === "incierto" && event.pending && !o.mantenerSiIncierto) {
+            tienda.showBanner(eliminado);
+          } else if (!(k === "incierto" && o.mantenerSiIncierto)) {
             tienda.upsertLocal(original);
             tienda.showBanner(`Google rechazó eliminar "${event.summary}": ${texto(e)}`);
           }
