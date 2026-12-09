@@ -35,6 +35,13 @@ export function lienzosDe(paginas: readonly ResumenPagina[], carpeta: string | n
   return paginas.filter((p) => p.carpeta === carpeta).sort((a, b) => porNombre(a.nombre, b.nombre));
 }
 
+export function lienzoVecino(paginas: readonly ResumenPagina[], activa: string | null, paso: 1 | -1, orden = porNombre): string | null {
+  const carpeta = paginas.find((p) => p.id === activa)?.carpeta;
+  if (!carpeta) return null;
+  const hermanas = paginas.filter((p) => p.carpeta === carpeta).sort((a, b) => orden(a.nombre, b.nombre));
+  return hermanas[hermanas.findIndex((p) => p.id === activa) + paso]?.id ?? null;
+}
+
 export function rutaDe(paginas: readonly ResumenPagina[], carpetas: readonly Carpeta[], id: string | null): string | null {
   const f = paginas.find((p) => p.id === id)?.carpeta;
   const c = f ? carpetas.find((x) => x.id === f) : undefined;

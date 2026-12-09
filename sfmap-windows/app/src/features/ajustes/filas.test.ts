@@ -30,7 +30,7 @@ const ORIGINAL: Record<string, [string, string][]> = {
   ],
 };
 
-const PROPIAS = ["Ctrl + I", "Ctrl + Mayús + B", "Ctrl + ,", "Ctrl + / Ctrl −"];
+const PROPIAS = ["Ctrl + I", "Ctrl + Mayús + B", "Ctrl + AvPág / Ctrl + RePág", "Ctrl + ,", "Ctrl + / Ctrl −"];
 
 describe("hoja de atajos contra la del original (main.swift:2126-2151)", () => {
   forzarPlataforma("windows");

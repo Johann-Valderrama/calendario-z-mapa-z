@@ -29,3 +29,5 @@ trabajo: inventario del original, conversión a Windows y Mac, corrección de de
 - **En Windows, Ctrl+S también confirma el texto** que se está editando.
 - **Un evento que Google aún no confirma (en gris) se puede eliminar.** En el original no pasaba nada al eliminarlo,
   moverlo o editarlo. Ahora se elimina, y al moverlo o editarlo aparece un aviso de que falta sincronizar.
+- **Ctrl+AvPág y Ctrl+RePág pasan al lienzo siguiente o anterior de la misma carpeta**, como las pestañas de un
+  navegador, también en modo clase (F5): el lienzo nuevo abre en modo clase sin salir ni volver a pulsar F5.

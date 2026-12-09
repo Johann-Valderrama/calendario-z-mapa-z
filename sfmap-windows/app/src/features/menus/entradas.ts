@@ -52,6 +52,8 @@ export const GRUPOS: readonly GrupoMenu[] = [
       "---",
       { id: "tema", texto: "Tema claro / oscuro", combo: "Ctrl+T" },
       { id: "lienzos", texto: "Lienzos", combo: "Ctrl+Shift+B" },
+      { id: "lienzo-siguiente", texto: "Lienzo siguiente de la carpeta", combo: "Ctrl+PageDown" },
+      { id: "lienzo-anterior", texto: "Lienzo anterior de la carpeta", combo: "Ctrl+PageUp" },
       "---",
       { id: "atajos", texto: "Atajos", combo: "Ctrl+/" },
     ],

@@ -176,6 +176,7 @@ describe("las teclas (Lienzo.swift:2285-2300)", () => {
       ["KeyZ", "z", false], ["KeyZ", "z", true], ["KeyS", "s", false], ["Slash", "/", false], ["KeyA", "a", false], ["KeyR", "r", false],
       ["KeyN", "n", false], ["KeyN", "n", true], ["KeyI", "i", false], ["KeyE", "e", false], ["KeyT", "t", false], ["KeyB", "b", true],
       ["Digit0", "0", false], ["Comma", ",", false], ["BracketRight", "]", false], ["BracketLeft", "[", true], ["KeyC", "c", false],
+      ["PageDown", "PageDown", false], ["PageUp", "PageUp", false],
     ];
     for (const [c, t, s] of delMenu) expect(a.accion(con(c, t, s), l), `Ctrl${s ? "+Shift" : ""}+${t}`).toBe(false);
     expect(a.accion({ ...tecla("Digit1", "!"), mods: { ctrl: false, shift: true, alt: false, meta: false } }, l)).toBe(false);
@@ -210,7 +211,7 @@ describe("integracion con el nucleo", () => {
     const pintados: string[] = [];
     quitar.push(registrarPintor("shape", { pintar: (_c, e) => { pintados.push(String(e.id)); } }));
     const r = reloj();
-    const lz = { elementos: [], redibujar() {} } as unknown as Lienzo;
+    const lz = { elementos: [], redibujar() {}, on: () => () => {} } as unknown as Lienzo;
     quitar.push(activarModoClase(lz, r.st));
     const els = [rect("dec"), rect("p1", { orden: 1, gesto: "subir" }), rect("p2", { orden: 2, gesto: "trazar" })];
     r.st.entrar(2);
@@ -236,7 +237,7 @@ describe("integracion con el nucleo", () => {
     const marcas: string[] = [];
     quitar.push(registrarFondo(() => { marcas.push("puntos"); }));
     const r = reloj();
-    const lz = { elementos: [], redibujar() {} } as unknown as Lienzo;
+    const lz = { elementos: [], redibujar() {}, on: () => () => {} } as unknown as Lienzo;
     quitar.push(activarModoClase(lz, r.st));
     cuadro([], grabar().ctx);
     expect(marcas.splice(0)).toEqual(["puntos"]);
@@ -249,5 +250,40 @@ describe("integracion con el nucleo", () => {
     r.st.salir();
     cuadro([], grabar().ctx);
     expect(marcas.splice(0)).toEqual(["puntos"]);
+  });
+});
+
+describe("cambiar de lienzo en modo clase", () => {
+  function lienzoFalso() {
+    const oyentes: ((recarga: boolean) => void)[] = [];
+    const lz = {
+      elementos: [rect("a", { orden: 1 })] as Elemento[],
+      redibujar() {},
+      on(ev: string, f: (recarga: boolean) => void) { if (ev === "pagina") oyentes.push(f); return () => {}; },
+    };
+    return { lz, abrir(els: Elemento[], recarga = false) { lz.elementos = els; for (const f of oyentes) f(recarga); } };
+  }
+  it("abrir otro lienzo sigue en modo clase desde el paso 0 con el tope del nuevo", () => {
+    const r = reloj();
+    const f = lienzoFalso();
+    const quitar = activarModoClase(f.lz as unknown as Lienzo, r.st);
+    r.st.entrar(1);
+    r.st.avanzar();
+    f.abrir([rect("x", { orden: 1 }), rect("y", { orden: 3 })]);
+    expect([r.st.activo, r.st.paso, r.st.tope]).toEqual([true, 0, 3]);
+    quitar();
+  });
+  it("recargar el mismo lienzo no reinicia la escena, y fuera del modo abrir no entra", () => {
+    const r = reloj();
+    const f = lienzoFalso();
+    const quitar = activarModoClase(f.lz as unknown as Lienzo, r.st);
+    r.st.entrar(1);
+    r.st.avanzar();
+    f.abrir([rect("x", { orden: 1 })], true);
+    expect([r.st.activo, r.st.paso]).toEqual([true, 1]);
+    r.st.salir();
+    f.abrir([rect("y", { orden: 2 })]);
+    expect(r.st.activo).toBe(false);
+    quitar();
   });
 });

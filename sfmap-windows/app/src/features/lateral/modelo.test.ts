@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Carpeta, ResumenPagina } from "../biblioteca";
 import {
-  carpetasDe, destinosDeCarpeta, espacios, firmaListas, paginasDe, planDe, porNombre, raizDe, recortarMedio, rutaDe,
+  carpetasDe, destinosDeCarpeta, espacios, firmaListas, lienzoVecino, paginasDe, planDe, porNombre, raizDe, recortarMedio, rutaDe,
   type EntradaPlan, type Fila,
 } from "./modelo";
 
@@ -130,5 +130,29 @@ describe("firma y recorte", () => {
     expect(recortarMedio("corto", 10)).toBe("corto");
     expect(recortarMedio("Business OS · EL CAMINO A", 10)).not.toBe(recortarMedio("Business OS · EL CAMINO B", 10));
     expect([...recortarMedio("abcdefghijklmnop", 8)].length).toBe(8);
+  });
+});
+
+describe("lienzo vecino en la misma carpeta (Ctrl+AvPág / Ctrl+RePág)", () => {
+  const clase = [p("c3", "Clase 10", "k"), p("c1", "Clase 1", "k"), p("c2", "Clase 2", "k"), p("o", "Otra", "n"), p("s", "Suelto")];
+  it("siguiente y anterior en el orden del panel, no en el del indice", () => {
+    expect(lienzoVecino(clase, "c1", 1)).toBe("c2");
+    expect(lienzoVecino(clase, "c2", 1)).toBe("c3");
+    expect(lienzoVecino(clase, "c3", -1)).toBe("c2");
+    expect(lienzoVecino(clase, "c2", -1)).toBe("c1");
+  });
+  it("en los bordes no da la vuelta", () => {
+    expect(lienzoVecino(clase, "c3", 1)).toBeNull();
+    expect(lienzoVecino(clase, "c1", -1)).toBeNull();
+  });
+  it("un lienzo fuera de carpeta, uno desconocido o ninguno no tienen vecino", () => {
+    expect(lienzoVecino(clase, "s", 1)).toBeNull();
+    expect(lienzoVecino(clase, "no-existe", 1)).toBeNull();
+    expect(lienzoVecino(clase, null, -1)).toBeNull();
+  });
+  it("usa el orden que tenga el panel", () => {
+    const inverso = (a: string, b: string) => porNombre(b, a);
+    expect(lienzoVecino(clase, "c1", 1, inverso)).toBeNull();
+    expect(lienzoVecino(clase, "c3", 1, inverso)).toBe("c2");
   });
 });

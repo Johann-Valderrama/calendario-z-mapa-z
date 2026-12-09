@@ -27,7 +27,7 @@ describe("barra de menu de Mac", () => {
       ["Mapa Z", ["Acerca de Mapa Z", "Ajustes…", "-", "Ocultar Mapa Z", "Salir de Mapa Z"]],
       ["Archivo", ["Lienzo nuevo", "Carpeta nueva", "-", "Guardar ahora", "Recargar", "-", "Importar .sfmap…", "Descargar lienzo…", "Descargar plantilla…", "-", "Exportar PNG…"]],
       ["Edición", ["Deshacer", "Rehacer", "-", "Cortar", "Copiar", "Pegar", "Seleccionar todo", "-", "Traer al frente", "Una capa adelante", "Una capa atrás", "Enviar al fondo"]],
-      ["Vista", ["Tamaño real", "Encuadrar", "-", "Tema claro / oscuro", "Lienzos", "-", "Atajos"]],
+      ["Vista", ["Tamaño real", "Encuadrar", "-", "Tema claro / oscuro", "Lienzos", "Lienzo siguiente de la carpeta", "Lienzo anterior de la carpeta", "-", "Atajos"]],
     ]);
     expect(propios().find((i) => i.id === "encuadrar")).toMatchObject({ texto: "Encuadrar", acelerador: "Shift+1" });
   });

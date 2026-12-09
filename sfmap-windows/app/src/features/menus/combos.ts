@@ -21,4 +21,5 @@ export function eventoDeCombo(combo: string): KeyboardEventInit {
   };
 }
 
-export const rotuloDeCombo = (combo: string): string => teclasPara(combo.replace(/\bShift\b/g, "Mayús"));
+export const rotuloDeCombo = (combo: string): string =>
+  teclasPara(combo.replace(/\bShift\b/g, "Mayús").replace(/\bPageDown\b/g, "AvPág").replace(/\bPageUp\b/g, "RePág"));

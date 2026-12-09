@@ -6,7 +6,7 @@ import type { Documento } from "../modelo";
 import { confirmar, elegir, mostrarAviso } from "./dialogos";
 import { instalarEstilos } from "./estilos";
 import {
-  carpetasDe, firmaListas, lienzosDe, nombreLargoDe, paginasDe, planDe, porNombre, raizDe, rutaDe, type Fila,
+  carpetasDe, firmaListas, lienzosDe, lienzoVecino, nombreLargoDe, paginasDe, planDe, porNombre, raizDe, rutaDe, type Fila,
 } from "./modelo";
 import {
   clampAncho, guardarAncho, guardarUltima, guardarUltimaDe, leerAncho, leerUltimaDe,
@@ -86,6 +86,14 @@ export class Lateral {
       registrarAtajo({
         id: "lateral:panel", combo: "Ctrl+Shift+B", prioridad: 700, enCampos: true, repetir: false,
         accion: () => { this.alternar(); },
+      }),
+      registrarAtajo({
+        id: "lateral:lienzo-siguiente", combo: "Ctrl+PageDown", prioridad: 700, enCampos: true, repetir: false,
+        accion: () => { this.abrirVecino(1); },
+      }),
+      registrarAtajo({
+        id: "lateral:lienzo-anterior", combo: "Ctrl+PageUp", prioridad: 700, enCampos: true, repetir: false,
+        accion: () => { this.abrirVecino(-1); },
       }),
     );
     const aviso = () => { void this.refrescar(); };
@@ -247,6 +255,11 @@ export class Lateral {
     const t = this.cola.then(() => this.abrirAhora(id, opc.sinGuardar === true));
     this.cola = t.catch(() => undefined);
     return t;
+  }
+
+  abrirVecino(paso: 1 | -1): void {
+    const id = lienzoVecino(this.paginas, this.sesion.id, paso, this.orden);
+    if (id) void this.abrirPagina(id);
   }
 
   private async abrirAhora(id: string, sinGuardar: boolean): Promise<boolean> {

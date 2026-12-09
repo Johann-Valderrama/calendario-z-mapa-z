@@ -31,6 +31,7 @@ export function gruposDeAtajos(herramientas: readonly { tecla?: string; nombre: 
       f("Ctrl + N", "Lienzo nuevo", "Ctrl+N"), f("Ctrl + Mayús + N", "Carpeta nueva", "Ctrl+Shift+N"), f("Ctrl + S", "Guardar ahora", "Ctrl+S"),
       f("Ctrl + R", "Recargar", "Ctrl+R"), propia("Ctrl + I", "Importar .sfmap", "Ctrl+I"), f("Ctrl + E", "Exportar PNG", "Ctrl+E"),
       f("T", "Tema claro / oscuro", "T"), propia("Ctrl + Mayús + B", "Abrir la lista de lienzos", "Ctrl+Shift+B"),
+      propia("Ctrl + AvPág / Ctrl + RePág", "Lienzo siguiente / anterior de la carpeta, también en modo clase", "Ctrl+PageDown", "Ctrl+PageUp"),
       propia("Ctrl + ,", "Ajustes", "Ctrl+,"), f("Ctrl + /", "Esta hoja", "Ctrl+/"),
     ] },
   ];

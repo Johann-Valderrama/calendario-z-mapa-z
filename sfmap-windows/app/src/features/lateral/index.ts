@@ -5,7 +5,7 @@ export { Lateral, type Extension, type InfoFila, type ItemMenuExt } from "./late
 export { ALTO_BANDA } from "./estilos";
 export { confirmar, elegir, abrirMenu, mostrarAviso, type ItemMenu, type BotonDialogo, type OpcionElegir } from "./dialogos";
 export {
-  planDe, raizDe, paginasDe, carpetasDe, espacios, lienzosDe, rutaDe, nombreLargoDe, firmaListas, porNombre, recortarMedio,
+  planDe, raizDe, paginasDe, carpetasDe, espacios, lienzosDe, lienzoVecino, rutaDe, nombreLargoDe, firmaListas, porNombre, recortarMedio,
   puedeTenerSubcarpetas, destinosDeCarpeta, type Fila, type EntradaPlan, type DestinoFila,
 } from "./modelo";
 export { leerUltima, leerUltimaDe, leerAncho, clampAncho, ANCHO_MIN, ANCHO_MAX, ANCHO_POR_DEFECTO } from "./preferencias";

@@ -43,6 +43,7 @@ export function activarModoClase(lienzo: Lienzo, st: Estado = new Estado()): () 
   };
   const quitar = [
     registrarAtajo(atajoModoClase(st)),
+    lienzo.on("pagina", (recarga) => { if (st.activo && !recarga) st.entrar(tope(lienzo.elementos)); }),
     registrarFiltroPintado((e, info) => (info.exportando ? null : ajusteEscena(e, st, info.capa))),
   ];
   return () => {

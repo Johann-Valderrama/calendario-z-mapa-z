@@ -24,6 +24,8 @@ describe("combos del menu", () => {
   it("los rotulos usan Mayús, nunca ⌘", () => {
     expect(rotuloDeCombo("Ctrl+Shift+Z")).toBe("Ctrl+Mayús+Z");
     expect(rotuloDeCombo("Ctrl+S")).toBe("Ctrl+S");
+    expect(rotuloDeCombo("Ctrl+PageDown")).toBe("Ctrl+AvPág");
+    expect(rotuloDeCombo("Ctrl+PageUp")).toBe("Ctrl+RePág");
   });
 });
 
@@ -33,7 +35,7 @@ describe("entradas del menu (SPEC A-2.1 a 2.16)", () => {
     expect(todas.map((e) => e.id)).toEqual([
       "lienzo-nuevo", "carpeta-nueva", "guardar", "recargar", "importar", "descargar-lienzo", "descargar-plantilla", "exportar-png", "salir",
       "deshacer", "rehacer", "cortar", "copiar", "pegar", "seleccionar-todo", "al-frente", "adelante", "atras", "al-fondo",
-      "tamano-real", "encuadrar", "tema", "lienzos", "atajos", "acerca", "ajustes",
+      "tamano-real", "encuadrar", "tema", "lienzos", "lienzo-siguiente", "lienzo-anterior", "atajos", "acerca", "ajustes",
     ]);
     expect(new Set(todas.map((e) => e.id)).size).toBe(todas.length);
   });
