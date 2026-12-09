@@ -182,6 +182,7 @@ pub fn run() {
             almacen::listar_cuentas,
             almacen::todoist_disponible,
             almacen::todoist::guardar_token_todoist,
+            almacen::taller::modo_taller, almacen::taller::taller_leer_tareas, almacen::taller::taller_guardar_tareas,
             almacen::leer_preferencias,
             almacen::guardar_preferencias,
             todoist::todoist_pedir,

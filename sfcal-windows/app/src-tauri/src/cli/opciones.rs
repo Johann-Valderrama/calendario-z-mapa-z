@@ -25,6 +25,7 @@ pub const OPCIONES: &[Opcion] = &[
     op("--descargas", 1, "--descargas <carpeta>"),
     op("--navegador-prueba", 1, "--navegador-prueba <archivo>"),
     op("--mcp", 0, "--mcp"),
+    op("--taller", 0, "--taller"),
 ];
 
 pub fn buscar(nombre: &str) -> Option<&'static Opcion> {
@@ -90,7 +91,7 @@ mod tests {
 
     #[test]
     fn cada_argumento_valido_es_conocido_y_no_se_rechaza() {
-        let casos: [&[&str]; 13] = [
+        let casos: [&[&str]; 14] = [
             &["--version"],
             &["--sync-once"],
             &["--snapshot", "week", "s.png", "--light"],
@@ -104,12 +105,13 @@ mod tests {
             &["--descargas", "C:\\d"],
             &["--navegador-prueba", "u.txt"],
             &["--mcp", "--local-dir", "C:\\datos"],
+            &["--taller", "--local-dir", "C:\\datos"],
         ];
         for c in casos {
             assert_eq!(primer_desconocido(&a(c)), None, "{c:?}");
         }
-        assert_eq!(OPCIONES.len(), 13);
-        for n in ["--version", "--sync-once", "--snapshot", "--light", "--roundtrip", "--local-dir", "--ahora", "--nombre-inicio", "--google-base", "--todoist-base", "--descargas", "--navegador-prueba", "--mcp"] {
+        assert_eq!(OPCIONES.len(), 14);
+        for n in ["--version", "--sync-once", "--snapshot", "--light", "--roundtrip", "--local-dir", "--ahora", "--nombre-inicio", "--google-base", "--todoist-base", "--descargas", "--navegador-prueba", "--mcp", "--taller"] {
             assert!(buscar(n).is_some(), "{n}");
         }
     }

@@ -66,13 +66,26 @@ npm run tauri dev -- -- --local-dir C:\kz-ejemplo\calendario --ahora 2026-12-09T
 `--local-dir` hace que la app use solo esa carpeta: no toca tus datos ni tus cuentas reales. Para empezar de cero,
 borra la carpeta y vuelve a generarla. Con `--semilla <número>` se genera otra variante.
 
+Para la versión de taller, genera con `--taller` y abre la app con `--taller` (solo funciona junto a `--local-dir`):
+
+```powershell
+node C:\kz\sfcal-windows\datos-ejemplo\generar-fixture.mjs C:\kz-ejemplo\calendario --taller
+sfcal.exe --local-dir C:\kz-ejemplo\calendario --ahora 2026-12-09T10:30:00-05:00 --taller
+```
+
+Las tareas que se creen quedan en `taller-tareas.json` dentro de esa carpeta.
+
 ## Hoja de mañana de ejemplo
 
 `hoja-manana-ejemplo.png` es una hoja escrita a mano con tres compromisos con hora y duración, un bloque de foco y una
 cosa que se suelta. `hoja-manana-ejemplo.json` dice lo que contiene la hoja, para comparar lo que lea el asistente.
 
 El ejercicio: el asistente de IA lee la foto, propone los eventos y, cuando la persona los aprueba, los crea en
-Calendario Z por MCP. Para no tocar un calendario real, crea en Google un calendario llamado **"Calendario Z
+Calendario Z por MCP. El script de arriba abre Calendario Z en **versión de taller** (`--taller`): sin cuentas de
+Google ni de Todoist, crear, editar, mover y borrar eventos y tareas se guarda solo en la carpeta del taller y queda
+listo al instante. Los datos de ejemplo no traen nada a la hora de la "Cita con el dentista" de la hoja.
+
+Con cuentas reales, para no tocar un calendario real, crea en Google un calendario llamado **"Calendario Z
 pruebas"** y arranca la app con la variable `SFCAL_SOLO_PRUEBAS=1`: así la app solo escribe en ese calendario y en
 tareas que empiezan por `[sfcal-prueba]`.
 

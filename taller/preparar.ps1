@@ -45,7 +45,7 @@ if ($Reiniciar -and (Test-Path $Carpeta)) {
 
 if (-not (Test-Path $calendario)) {
     Write-Host "Creando el calendario de ejemplo en $calendario"
-    node (Join-Path $raiz "sfcal-windows\datos-ejemplo\generar-fixture.mjs") $calendario | Out-Null
+    node (Join-Path $raiz "sfcal-windows\datos-ejemplo\generar-fixture.mjs") $calendario --taller | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el calendario de ejemplo" }
 }
 
@@ -66,11 +66,11 @@ if (-not (Test-Path $biblioteca)) {
     }
 }
 
-Start-Process -FilePath $exe["Calendario Z"] -ArgumentList @("--local-dir", "`"$calendario`"", "--ahora", $Ahora)
+Start-Process -FilePath $exe["Calendario Z"] -ArgumentList @("--local-dir", "`"$calendario`"", "--ahora", $Ahora, "--taller")
 Start-Process -FilePath $exe["Mapa Z"] -ArgumentList @("--local-dir", "`"$biblioteca`"")
 
 Write-Host ""
 Write-Host "Listo. Calendario Z y Mapa Z quedaron abiertos con datos de ejemplo:"
-Write-Host "  Calendario: $calendario (hoy = $Ahora)"
+Write-Host "  Calendario: $calendario (hoy = $Ahora, versión de taller: todo se guarda solo en este equipo)"
 Write-Host "  Mapas:      $biblioteca (5 plantillas cargadas)"
 Write-Host "Tus datos y cuentas reales no se tocan. Para empezar de cero: .\preparar.ps1 -Reiniciar"

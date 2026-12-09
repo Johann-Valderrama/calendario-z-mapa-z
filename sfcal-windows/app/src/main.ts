@@ -27,12 +27,14 @@ import { activarBorrar } from "./features/borrar";
 import { ejecutarModoCli, leerModoCli, opcionesRejillaCli } from "./features/cli";
 import { activarApiLocal } from "./features/api-local";
 import { activarPeticionVista } from "./features/peticion-vista";
+import { activarTaller, leerModoTaller } from "./features/taller";
 
 async function arrancar(raiz: HTMLElement): Promise<void> {
-  const [carpeta, ahoraFija, cli] = await Promise.all([
+  const [carpeta, ahoraFija, cli, taller] = await Promise.all([
     invoke<string>("carpeta_datos").catch(() => null),
     invoke<string | null>("ahora_fija").catch(() => null),
     leerModoCli(),
+    leerModoTaller(),
   ]);
   if (ahoraFija) {
     try {
@@ -45,10 +47,14 @@ async function arrancar(raiz: HTMLElement): Promise<void> {
   const app = await crearApp({ fechas: crearDateKit(zonaDelSistema()) });
 
   activarTema(app);
-  activarTodoist(app);
-  activarSyncGoogle(app);
-  activarEscrituraGoogle(app);
-  activarEspejo(app);
+  if (taller) {
+    activarTaller(app);
+  } else {
+    activarTodoist(app);
+    activarSyncGoogle(app);
+    activarEscrituraGoogle(app);
+    activarEspejo(app);
+  }
   activarTareasVistas(app);
   activarLateral(app);
   activarHitos(app);

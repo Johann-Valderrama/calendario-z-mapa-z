@@ -2,6 +2,7 @@ mod atomico;
 pub mod cache;
 pub mod cuentas;
 pub mod preferencias;
+pub mod taller;
 pub mod todoist;
 
 use std::path::PathBuf;

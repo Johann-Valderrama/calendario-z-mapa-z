@@ -18,8 +18,8 @@ export function todoistDe(app: App): EstadoTodoist | null {
   return porApp.get(app) ?? null;
 }
 
-export function activarTodoist(app: App, opciones: { transporte?: Transporte } = {}): EstadoTodoist {
-  const cliente = app.tienda.todoistAvailable ? crearClienteTodoist(opciones.transporte ?? transporteTauri, app.fechas) : null;
+export function activarTodoist(app: App, opciones: { transporte?: Transporte; siempreDisponible?: boolean } = {}): EstadoTodoist {
+  const cliente = app.tienda.todoistAvailable || opciones.siempreDisponible ? crearClienteTodoist(opciones.transporte ?? transporteTauri, app.fechas) : null;
   const estado = new EstadoTodoist(app, cliente);
   porApp.set(app, estado);
   app.ranuras.alInteractuar("completar-tarea", ({ tarea }) => {

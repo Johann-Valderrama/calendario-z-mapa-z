@@ -257,7 +257,7 @@ export function crearRemotoLocal(tienda: Tienda, o: OpcionesRemotoLocal = {}): R
     async insertar(p) {
       await quizaFalla("insertar");
       const e: CalEvent = {
-        id: `local-${crypto.randomUUID()}`, calendarId: p.calendarId, accountId: p.accountId, summary: p.summary,
+        id: p.id ?? `local-${crypto.randomUUID()}`, calendarId: p.calendarId, accountId: p.accountId, summary: p.summary,
         start: p.start, end: p.end, isAllDay: p.isAllDay, status: "confirmed", updated: ahora(), pending: false,
       };
       if (p.description) e.notes = p.description;

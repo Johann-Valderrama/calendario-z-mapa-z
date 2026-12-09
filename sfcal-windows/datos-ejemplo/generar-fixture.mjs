@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const salida = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--semilla');
-if (!salida) { console.error('uso: node generar-fixture.mjs <carpeta-salida> [--semilla N]'); process.exit(2); }
+if (!salida) { console.error('uso: node generar-fixture.mjs <carpeta-salida> [--semilla N] [--taller]'); process.exit(2); }
+const taller = args.includes('--taller');
 const iSem = args.indexOf('--semilla');
 const semilla = iSem >= 0 ? Number(args[iSem + 1]) : 42;
 if (!Number.isInteger(semilla)) { console.error('--semilla debe ser entero'); process.exit(2); }
@@ -90,6 +91,10 @@ for (const [y, mo, d] of diasRelleno) {
   const dur = pick([30, 45, 60, 90]);
   const ini = t(y, mo, d, h, mi);
   ev(pick(calsRelleno), pick(titulos), ini, ini + dur * 60);
+}
+if (taller) {
+  events[CAL.personal] = events[CAL.personal].filter((e) => e.summary !== 'Dentista');
+  for (const e of events[CAL.trabajo]) if (e.pending) Object.assign(e, { id: 'ev-propuesta', pending: false });
 }
 for (const c of Object.keys(events)) events[c].sort((a, b) => (a.start - b.start) || (a.id < b.id ? -1 : 1));
 
