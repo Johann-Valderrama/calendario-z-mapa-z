@@ -41,7 +41,7 @@ fi
 
 if [ ! -d "$CALENDARIO" ]; then
   echo "Creando el calendario de ejemplo en $CALENDARIO"
-  node "$RAIZ/sfcal-windows/datos-ejemplo/generar-fixture.mjs" "$CALENDARIO" >/dev/null
+  node "$RAIZ/sfcal-windows/datos-ejemplo/generar-fixture.mjs" "$CALENDARIO" --taller >/dev/null
 fi
 
 if [ ! -d "$BIBLIOTECA" ]; then
@@ -53,11 +53,11 @@ if [ ! -d "$BIBLIOTECA" ]; then
   done
 fi
 
-nohup "$SFCAL" --local-dir "$CALENDARIO" --ahora "$AHORA" >/dev/null 2>&1 &
+nohup "$SFCAL" --local-dir "$CALENDARIO" --ahora "$AHORA" --taller >/dev/null 2>&1 &
 nohup "$SFMAP" --local-dir "$BIBLIOTECA" >/dev/null 2>&1 &
 
 echo
 echo "Listo. Calendario Z y Mapa Z quedaron abiertos con datos de ejemplo:"
-echo "  Calendario: $CALENDARIO (hoy = $AHORA)"
+echo "  Calendario: $CALENDARIO (hoy = $AHORA, versión de taller: todo se guarda solo en este equipo)"
 echo "  Mapas:      $BIBLIOTECA (5 plantillas cargadas)"
 echo "Tus datos y cuentas reales no se tocan. Para empezar de cero: ./preparar.sh --reiniciar"
