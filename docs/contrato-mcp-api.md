@@ -648,13 +648,13 @@ nombre de hasta 200 caracteres que solo vale dentro de la llamada, para conectar
 | `tinta` (1.1) | `puntos`: 2 a 5000 pares `[x, y]` en coordenadas del mapa; `grosor` (1 a 26, por defecto 4 como el lápiz), `color` (nombre de la paleta, `tema` o `#rrggbb`; por defecto el del tema), `marcador` (resaltador) | trazo de tinta con presión 0,5 en cada punto (`crear.tinta`) |
 
 - **Fuentes de una imagen (1.1).** Una y solo una; ninguna o dos son `PARAMETRO_INVALIDO` (`detalles.campo`
-  `elementos[i]` o la segunda fuente). El tope es el del formato para una imagen, 32 MiB (`LIMITE_IMAGEN_BYTES`,
-  `ArchivoSFMap.swift:63`); `svg` y `datos` viajan en el cuerpo, así que en la práctica caben hasta 1 MiB por llamada.
+  `elementos[i]` o la segunda fuente). El tope es el del formato para una imagen, 32 MiB (`LIMITE_IMAGEN_BYTES`);
+  `svg` y `datos` viajan en el cuerpo, así que en la práctica caben hasta 1 MiB por llamada.
   - `ruta`: ruta absoluta de un archivo local `png`, `jpg`, `jpeg`, `gif`, `webp` o `svg`. La lee el núcleo Rust de la
     app antes de validar (`src-tauri/src/puente/api/imagen.rs`) y la cambia por `svg` o por `datos` + `mime`; la huella
     de la clave se calcula con la ruta. Ruta relativa, archivo que no existe o es carpeta, extensión no admitida, más de
     32 MiB o contenido que no es esa imagen (la firma no coincide) son `PARAMETRO_INVALIDO` con
-    `detalles.campo: "elementos[i].ruta"`, `recibido`, `esperado` y un `que_hacer` para cada caso. sfmap no descarga
+    `detalles.campo: "elementos[i].ruta"`, `recibido`, `esperado` y un `que_hacer` para cada caso. Mapa Z no descarga
     URLs: el agente baja la imagen y pasa su ruta o sus datos.
   - `svg`: el marcado completo, con `width` y `height` en px o un `viewBox` en la etiqueta `<svg>` (con uno solo de los
     dos, el otro sale de la proporción del `viewBox`), hasta 20 000 por lado. Se rechaza si trae `<script>`, un

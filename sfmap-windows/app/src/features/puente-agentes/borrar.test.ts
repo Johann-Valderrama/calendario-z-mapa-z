@@ -119,6 +119,6 @@ describe("sfmap_borrar", () => {
     f.estado.conflictos = 1;
     const r = await new ApiPuente(f.v).atender("sfmap_borrar", { pagina: "p", ids: ["a"] }, ejecutar) as Err;
     expect(r.error.codigo).toBe("ESCRITURA_CRUZADA");
-    expect(f.vivos().map((e) => e.id)).toEqual(["a", "b", "c", "ab"]);
+    expect(f.vivos().map((e) => e.id).sort()).toEqual(["a", "ab", "b", "c"]);
   });
 });

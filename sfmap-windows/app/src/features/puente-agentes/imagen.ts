@@ -124,7 +124,7 @@ export function analizarImagen(p: PedidoImagen, pre: string, limite = LIMITE_IMA
   }
   if (p.mime !== undefined && p.datos === undefined) return { campo: `${pre}.mime`, esperado: "`mime` solo va con `datos`; quítalo" };
   if (p.ruta !== undefined) {
-    return { campo: `${pre}.ruta`, recibido: p.ruta, esperado: "una ruta que el servidor de sfmap pueda leer (llega aquí solo si no la resolvió); repite por el MCP o la API" };
+    return { campo: `${pre}.ruta`, recibido: p.ruta, esperado: "una ruta que el servidor de Mapa Z pueda leer (llega aquí solo si no la resolvió); repite por el MCP o la API" };
   }
   if (p.svg !== undefined) {
     const svg = p.svg;
