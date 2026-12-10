@@ -323,6 +323,7 @@ equivalente en el puente de archivos.
 | `sfmap_crear` | Crea notas, textos, figuras, secciones, tablas, bloques de código, conectores, imágenes y trazos de tinta en un mapa, con `estilo` opcional | sí, reversible |
 | `sfmap_cambiar` | Mueve, redimensiona, cambia el texto o el `estilo` de elementos que ya existen, por `id` | sí, reversible |
 | `sfmap_borrar` | Borra elementos por `id`, como la tecla Suprimir (contrato 1.1) | sí; reversible con el mapa abierto |
+| `sfmap_ver` | Foto PNG del mapa, de una sección o de un rectángulo, con el pintado de `--export` (contrato 1.1) | no |
 
 Fuera de este contrato: crear, renombrar, mover o
 borrar mapas y carpetas; crear embeds; y las claves `doc`, `ficha`, `embed` y
@@ -911,6 +912,34 @@ persona algo que ella ya vio, ni para mover o cambiar un elemento: para eso es `
   fueron con lo pedido.
 - Alcance `escribir` (el token `mcp` lo tiene); un token de solo lectura recibe `ALCANCE_INSUFICIENTE`.
 
+### `sfmap_ver`
+
+Devuelve una foto PNG de un mapa para que el agente revise cómo quedó lo que dibujó. Pinta con `pintarPaginaFija` de
+`features/foto`, el mismo pintado de `--export` (sin nivel de detalle, con el canto de la vista): no es un render nuevo.
+Un mapa abierto se fotografía con los cambios sin guardar de la persona; uno cerrado, desde el archivo. No toca la
+pantalla ni el mapa. Contrato 1.1.
+
+No la uses para leer textos o ids (para eso es `sfmap_leer`, más barata y exacta) ni para mostrarle el mapa a la persona
+(para eso es `sfmap_abrir`).
+
+| Parámetro | Tipo | Obligatorio | Nota |
+|---|---|---|---|
+| `pagina` | id o nombre exacto del mapa | no | por defecto el abierto; sin mapa abierto, `SIN_MAPA_ABIERTO` |
+| `seccion` | id de una sección (frame) | no | se fotografía su caja con 20 de margen; un id que no es una sección es `PARAMETRO_INVALIDO` (`detalles.campo: "seccion"`) |
+| `marco` | `{ x, y, width, height }` en coordenadas del mapa | no | no va junto con `seccion` (`PARAMETRO_INVALIDO`, `detalles.campo: "marco"`) |
+| `lado_max` | entero de 200 a 2000 | no | lado mayor de la foto; por defecto 1200; la escala no pasa de 2 |
+| `tema` | `claro` u `oscuro` | no | por defecto claro, como `--export` |
+
+- Sin `seccion` ni `marco` se fotografía el mapa entero con el recorte de `--export` (contenido + 60). Un mapa vacío sin
+  `marco` es `PARAMETRO_INVALIDO` (`detalles.campo: "pagina"`).
+- Si el PNG pasaría de unos 700 000 caracteres en base64, la escala se multiplica por 0,6 y se vuelve a pintar, hasta 4
+  veces, para que la respuesta quepa en 1 MiB.
+- Respuesta HTTP: `{ "pagina": { "id", "nombre", "version", "abierta", "cambios_sin_guardar" }, "marco", "ancho",
+  "alto", "escala", "imagen": { "mime": "image/png", "datos" }, "contenido_no_confiable": true, "id_correlacion" }`.
+  Por MCP, `imagen.datos` sale del JSON y llega como un bloque `{ "type": "image", "data", "mimeType" }` de `content`,
+  junto al bloque de texto con el resto.
+- Alcance `leer`, sin clave, de solo lectura e idempotente.
+
 ### Errores de Mapa Z
 
 Mismo formato que Calendario Z (convención 8). Los códigos comunes que Mapa Z usa (`PARAMETRO_DESCONOCIDO`,
@@ -1148,7 +1177,9 @@ entra como un paso y trae `antes.estilo`; una imagen por `ruta` llega al fronten
 ejecuta; un SVG con script o sin tamaño se rechaza; la tinta sale igual que `crear.tinta` de la mano. `borrar.test.ts`:
 `sfmap_borrar` con el mapa abierto es un solo paso que Ctrl+Z devuelve entero, se lleva el conector huérfano, respeta el
 candado, ensaya sin tocar, da `sin_cambios` al repetir, `MAPA_OCUPADO` con `seleccionado`, borra del archivo con el
-mapa cerrado (con `aviso`) y devuelve lo borrado ante un guardado cruzado.
+mapa cerrado (con `aviso`) y devuelve lo borrado ante un guardado cruzado. `ver.test.ts`: `sfmap_ver` fotografía el
+mapa abierto con sus cambios sin guardar, una sección con su margen o un `marco`, y rechaza `seccion` con `marco`, un id
+que no es sección y un mapa vacío sin `marco`; en Rust, la foto sale por MCP como bloque `image` y no dos veces.
 
 ### Decisiones de diseño
 

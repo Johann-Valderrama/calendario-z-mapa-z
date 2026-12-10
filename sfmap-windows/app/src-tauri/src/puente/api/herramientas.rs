@@ -191,10 +191,11 @@ mod tests {
     }
 
     #[test]
-    fn ocho_herramientas_con_sus_marcas() {
+    fn nueve_herramientas_con_sus_marcas() {
         let mcp = herramientas_mcp();
         let nombres: Vec<&str> = mcp.iter().map(|h| h["name"].as_str().unwrap()).collect();
-        assert_eq!(nombres, ["sfmap_estado", "sfmap_mapas", "sfmap_leer", "sfmap_seleccion", "sfmap_abrir", "sfmap_crear", "sfmap_cambiar", "sfmap_borrar"]);
+        assert_eq!(nombres, ["sfmap_estado", "sfmap_mapas", "sfmap_leer", "sfmap_seleccion", "sfmap_abrir", "sfmap_crear", "sfmap_cambiar", "sfmap_borrar", "sfmap_ver"]);
+        assert_eq!((mcp[8]["annotations"]["readOnlyHint"].as_bool(), mcp[8]["annotations"]["destructiveHint"].as_bool()), (Some(true), Some(false)));
         for h in &mcp[..4] {
             assert_eq!(h["annotations"]["readOnlyHint"], true);
         }
@@ -230,7 +231,9 @@ mod tests {
         assert!(con_clave("sfmap_cambiar") && !con_clave("sfmap_leer") && !con_clave("nada"));
         assert_eq!(alcance(buscar("sfmap_cambiar").unwrap()), "escribir");
         let o = openapi(1234);
-        assert_eq!(o["paths"].as_object().unwrap().len(), 8);
+        assert_eq!(o["paths"].as_object().unwrap().len(), 9);
+        assert_eq!(alcance(buscar("sfmap_ver").unwrap()), "leer");
+        assert!(!con_clave("sfmap_ver"));
         assert_eq!(alcance(buscar("sfmap_borrar").unwrap()), "escribir");
         assert!(con_clave("sfmap_borrar"));
         assert_eq!(o["paths"]["/v1/sfmap_borrar"]["post"]["parameters"][0]["name"], "Idempotency-Key");

@@ -12,7 +12,10 @@ import { el, type Documento, type Elemento } from "../modelo";
 import { clasificarFalloNube, modoActual } from "../nube";
 import { panelDocumentoDe } from "../panel-documento";
 import { elegirVista, esVista } from "../vistas-tareas";
-import type { Camara, FalloGuardado, PaginaLeida, Ventana, Vista } from "./api";
+import { pintarPaginaFija } from "../foto";
+import { limitesPagina } from "../render-pagina";
+import { temaPorNombre } from "../tema";
+import type { Camara, FalloGuardado, Foto, Marco, PaginaLeida, Ventana, Vista } from "./api";
 import type { Motivo } from "./errores";
 import type { PuertasOrden } from "./orden";
 
@@ -157,7 +160,26 @@ export function ventanaDeLaApp(lienzo: Lienzo, sesion: SesionPagina, arranque: {
     medidor: medidorCanvas,
     dormir,
     rasterizarSvg,
+    foto,
   };
+}
+
+const TOPE_FOTO = 700_000;
+
+async function foto(els: readonly Elemento[], pedido: Marco | null, ladoMax: number, oscuro: boolean): Promise<Foto | null> {
+  const marco = pedido ?? limitesPagina(els);
+  if (!marco) return null;
+  let escala = Math.min(2, ladoMax / Math.max(marco.width, marco.height));
+  for (let intento = 0; ; intento++) {
+    const ancho = Math.max(1, Math.ceil(marco.width * escala)), alto = Math.max(1, Math.ceil(marco.height * escala));
+    const c = await pintarPaginaFija(els, {
+      ancho, alto, centroX: marco.x + marco.width / 2, centroY: marco.y + marco.height / 2, zoom: escala,
+      tema: oscuro ? temaPorNombre("oscuro") : undefined,
+    });
+    const datos = c.toDataURL("image/png").slice("data:image/png;base64,".length);
+    if (datos.length <= TOPE_FOTO || intento >= 4) return { datos, marco, ancho, alto, escala: Math.round(escala * 1000) / 1000 };
+    escala *= 0.6;
+  }
 }
 
 // El formato solo admite imágenes raster con firma (revisarImagen), así que un SVG entra dibujado a PNG, al doble para que se vea nítido.

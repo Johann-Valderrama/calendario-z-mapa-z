@@ -1,4 +1,4 @@
-export type Herramienta = "sfmap_estado" | "sfmap_mapas" | "sfmap_leer" | "sfmap_seleccion" | "sfmap_abrir" | "sfmap_crear" | "sfmap_cambiar" | "sfmap_borrar";
+export type Herramienta = "sfmap_estado" | "sfmap_mapas" | "sfmap_leer" | "sfmap_seleccion" | "sfmap_abrir" | "sfmap_crear" | "sfmap_cambiar" | "sfmap_borrar" | "sfmap_ver";
 
 export type Codigo =
   | "PARAMETRO_DESCONOCIDO" | "PARAMETRO_INVALIDO" | "AMBIGUO" | "SIN_MAPA_ABIERTO" | "MAPA_NO_EXISTE" | "CARPETA_NO_EXISTE"

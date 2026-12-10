@@ -49,7 +49,11 @@ export interface Ventana {
   medidor: Medidor;
   dormir(ms: number): Promise<void>;
   rasterizarSvg(svg: string, natural: Natural): Promise<string>;
+  foto(els: readonly Elemento[], marco: Marco | null, ladoMax: number, oscuro: boolean): Promise<Foto | null>;
 }
+
+export interface Marco { x: number; y: number; width: number; height: number }
+export interface Foto { datos: string; marco: Marco; ancho: number; alto: number; escala: number }
 
 export interface Ctx { cliente: string; fase: "validar" | "ejecutar"; clave?: string; semilla?: string }
 
@@ -166,7 +170,27 @@ export class ApiPuente {
       case "sfmap_crear": return this.crear(a, ctx);
       case "sfmap_cambiar": return this.cambiar(a);
       case "sfmap_borrar": return this.borrar(a);
+      case "sfmap_ver": return this.ver(a);
     }
+  }
+
+  private async ver(a: Args): Promise<Respuesta> {
+    const h = "sfmap_ver";
+    if (a.seccion !== undefined && a.marco !== undefined) throw invalido(h, "marco", a.marco, "seccion o marco, no los dos");
+    const m = await this.contenido(h, a.pagina);
+    let marco = (a.marco as Marco | undefined) ?? null;
+    if (typeof a.seccion === "string") {
+      const s = m.els.find((e) => String(e.id) === a.seccion && e.type === "frame");
+      if (!s) throw invalido(h, "seccion", a.seccion, "el id de una sección (frame) de ese mapa; búscalo con sfmap_leer y tipos [\"frame\"]");
+      marco = { x: Number(s.x) - 20, y: Number(s.y) - 20, width: Number(s.width) + 40, height: Number(s.height) + 40 };
+    }
+    const f = await this.v.foto(m.els, marco, typeof a.lado_max === "number" ? a.lado_max : 1200, a.tema === "oscuro");
+    if (!f) throw invalido(h, "pagina", m.id, "un mapa con al menos un elemento, o un `marco`");
+    return {
+      pagina: { id: m.id, nombre: m.nombre, version: m.version, abierta: m.abierta, cambios_sin_guardar: m.sucio },
+      marco: f.marco, ancho: f.ancho, alto: f.alto, escala: f.escala,
+      imagen: { mime: "image/png", datos: f.datos }, contenido_no_confiable: true,
+    };
   }
 
   private async estado(): Promise<Respuesta> {

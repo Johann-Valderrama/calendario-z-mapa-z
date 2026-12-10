@@ -113,6 +113,7 @@ pub fn respuesta_demasiado_grande(herramienta: &str, bytes: usize, v: &Value, cl
         "sfmap_leer" => "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), `detalle: \"corto\"`, o filtra con `ids`, `tipos` o `texto`; y repite.",
         "sfmap_seleccion" => "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), o `detalle: \"corto\"`; y repite.",
         "sfmap_mapas" => "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), o filtra con `texto` o `carpeta`; y repite.",
+        "sfmap_ver" => "No repitas igual: la foto pasaría de 1 MiB. Pide un `lado_max` menor, o solo una `seccion` o un `marco`; y repite.",
         CREAR | CAMBIAR | BORRAR => "La llamada pudo haber escrito, pero su respuesta pasaría de 1 MiB. No repitas: mira qué quedó con sfmap_leer (`detalle: \"corto\"`) y, si falta algo, dile a la persona que Mapa Z falló y dale el `id_correlacion`.",
         _ => "No repitas igual: la respuesta pasaría de 1 MiB. Dile a la persona que Mapa Z falló y dale el `id_correlacion`.",
     };
