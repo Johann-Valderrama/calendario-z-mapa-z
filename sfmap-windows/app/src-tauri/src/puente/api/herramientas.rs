@@ -145,6 +145,9 @@ pub fn previstos(nombre: &str, semilla: &str, args: &Value) -> Vec<String> {
     if nombre == "sfmap_cambiar" {
         return args["cambios"].as_array().into_iter().flatten().filter_map(|c| c["id"].as_str().map(String::from)).collect();
     }
+    if nombre == "sfmap_borrar" {
+        return args["ids"].as_array().into_iter().flatten().filter_map(|c| c.as_str().map(String::from)).collect();
+    }
     ids_previstos(semilla, &args["elementos"])
 }
 
@@ -188,14 +191,16 @@ mod tests {
     }
 
     #[test]
-    fn siete_herramientas_con_sus_marcas() {
+    fn ocho_herramientas_con_sus_marcas() {
         let mcp = herramientas_mcp();
         let nombres: Vec<&str> = mcp.iter().map(|h| h["name"].as_str().unwrap()).collect();
-        assert_eq!(nombres, ["sfmap_estado", "sfmap_mapas", "sfmap_leer", "sfmap_seleccion", "sfmap_abrir", "sfmap_crear", "sfmap_cambiar"]);
+        assert_eq!(nombres, ["sfmap_estado", "sfmap_mapas", "sfmap_leer", "sfmap_seleccion", "sfmap_abrir", "sfmap_crear", "sfmap_cambiar", "sfmap_borrar"]);
         for h in &mcp[..4] {
             assert_eq!(h["annotations"]["readOnlyHint"], true);
         }
-        assert!(mcp.iter().all(|h| h["annotations"]["destructiveHint"] == false));
+        assert!(mcp[..7].iter().all(|h| h["annotations"]["destructiveHint"] == false));
+        assert_eq!(mcp[7]["annotations"]["destructiveHint"], true);
+        assert_eq!(mcp[7]["annotations"]["idempotentHint"], true);
         assert_eq!(mcp[5]["annotations"]["idempotentHint"], true);
         assert_eq!(mcp[6]["annotations"]["idempotentHint"], true);
         assert_eq!(mcp[6]["annotations"]["readOnlyHint"], false);
@@ -225,7 +230,10 @@ mod tests {
         assert!(con_clave("sfmap_cambiar") && !con_clave("sfmap_leer") && !con_clave("nada"));
         assert_eq!(alcance(buscar("sfmap_cambiar").unwrap()), "escribir");
         let o = openapi(1234);
-        assert_eq!(o["paths"].as_object().unwrap().len(), 7);
+        assert_eq!(o["paths"].as_object().unwrap().len(), 8);
+        assert_eq!(alcance(buscar("sfmap_borrar").unwrap()), "escribir");
+        assert!(con_clave("sfmap_borrar"));
+        assert_eq!(o["paths"]["/v1/sfmap_borrar"]["post"]["parameters"][0]["name"], "Idempotency-Key");
         assert_eq!(o["paths"]["/v1/sfmap_cambiar"]["post"]["parameters"][0]["name"], "Idempotency-Key");
         assert_eq!(o["paths"]["/v1/sfmap_crear"]["post"]["parameters"][0]["name"], "Idempotency-Key");
         assert_eq!(o["paths"]["/v1/sfmap_abrir"]["post"]["parameters"], json!([]));
@@ -243,6 +251,7 @@ mod tests {
         let s = "0".repeat(64);
         let args = json!({ "pagina": "p", "cambios": [{ "id": "a", "x": 1 }, { "id": "b", "texto": "t" }] });
         assert_eq!(previstos("sfmap_cambiar", &s, &args), ["a", "b"]);
+        assert_eq!(previstos("sfmap_borrar", &s, &json!({ "pagina": "p", "ids": ["x", "y"] })), ["x", "y"]);
         let crear = json!({ "elementos": [{ "tipo": "nota" }] });
         assert_eq!(previstos("sfmap_crear", &s, &crear), ["sticky-00000000-0"]);
     }

@@ -15,6 +15,7 @@ const ESPERA_VALIDAR: Duration = Duration::from_secs(10);
 pub const REGISTRO: &str = "api-registro.jsonl";
 const CREAR: &str = "sfmap_crear";
 const CAMBIAR: &str = "sfmap_cambiar";
+const BORRAR: &str = "sfmap_borrar";
 
 pub trait Frontend: Send + Sync {
     fn pedir(&self, carga: Value, espera: Duration) -> Option<Value>;
@@ -64,6 +65,7 @@ pub fn alcance_insuficiente(herramienta: &str, alcance: &str) -> Value {
     let q = match herramienta {
         CREAR => "No se escribió nada y no debes repetir, ni con esta clave ni con otra. Dile a la persona que esta conexión solo tiene permiso de lectura en Mapa Z y no puede crear elementos.",
         CAMBIAR => "No se escribió nada y no debes repetir, ni con esta clave ni con otra. Dile a la persona que esta conexión solo tiene permiso de lectura en Mapa Z y no puede cambiar elementos.",
+        BORRAR => "No se borró nada y no debes repetir, ni con esta clave ni con otra. Dile a la persona que esta conexión solo tiene permiso de lectura en Mapa Z y no puede borrar elementos.",
         "sfmap_abrir" => "No reintentes. Dile a la persona que esta conexión solo tiene permiso de lectura en Mapa Z y no puede abrir mapas.",
         _ => "No reintentes. Dile a la persona que esta conexión no tiene permiso para leer Mapa Z.",
     };
@@ -71,7 +73,9 @@ pub fn alcance_insuficiente(herramienta: &str, alcance: &str) -> Value {
 }
 
 pub fn incierto(herramienta: &str, clave: &str, pagina: &Value, previstos: Vec<String>) -> Value {
-    let q = if herramienta == CAMBIAR {
+    let q = if herramienta == BORRAR {
+        "No cambies nada: repite con los mismos argumentos y `clave` = la `clave` de esta respuesta; borrar otra vez lo ya borrado no hace nada y devuelve `sin_cambios: true`. Para ver qué quedó sin repetir, llama a `reconsultar_con`."
+    } else if herramienta == CAMBIAR {
         "No cambies nada: repite con los mismos argumentos y `clave` = la `clave` de esta respuesta; aplicar el mismo cambio otra vez deja el mismo estado y, si ya quedó escrito, devuelve `sin_cambios: true`. Para ver qué quedó sin repetir, llama a `reconsultar_con`."
     } else {
         "No cambies nada: repite con los mismos argumentos y `clave` = la `clave` de esta respuesta; si ya quedó escrito, devuelve `repetida: true` sin duplicar. Para ver qué quedó sin repetir, llama a `reconsultar_con`."
@@ -90,6 +94,8 @@ pub fn cuerpo_demasiado_grande(herramienta: &str, clave: Option<&str>) -> Value 
         "No se escribió nada. Manda menos elementos por llamada (parte la lista en varias) y repite con `clave` = `detalles.clave`."
     } else if herramienta == CAMBIAR {
         "No se escribió nada. Manda menos cambios por llamada (parte la lista en varias) y repite con `clave` = `detalles.clave`."
+    } else if herramienta == BORRAR {
+        "No se borró nada. Manda menos ids por llamada (parte la lista en varias) y repite con `clave` = `detalles.clave`."
     } else {
         "Manda menos datos en la llamada. Corrígelo y repite."
     };
@@ -107,7 +113,7 @@ pub fn respuesta_demasiado_grande(herramienta: &str, bytes: usize, v: &Value, cl
         "sfmap_leer" => "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), `detalle: \"corto\"`, o filtra con `ids`, `tipos` o `texto`; y repite.",
         "sfmap_seleccion" => "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), o `detalle: \"corto\"`; y repite.",
         "sfmap_mapas" => "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), o filtra con `texto` o `carpeta`; y repite.",
-        CREAR | CAMBIAR => "La llamada pudo haber escrito, pero su respuesta pasaría de 1 MiB. No repitas: mira qué quedó con sfmap_leer (`detalle: \"corto\"`) y, si falta algo, dile a la persona que Mapa Z falló y dale el `id_correlacion`.",
+        CREAR | CAMBIAR | BORRAR => "La llamada pudo haber escrito, pero su respuesta pasaría de 1 MiB. No repitas: mira qué quedó con sfmap_leer (`detalle: \"corto\"`) y, si falta algo, dile a la persona que Mapa Z falló y dale el `id_correlacion`.",
         _ => "No repitas igual: la respuesta pasaría de 1 MiB. Dile a la persona que Mapa Z falló y dale el `id_correlacion`.",
     };
     let mut d = json!({ "campo": "respuesta", "bytes": bytes, "tope": RESPUESTA_MAX });
@@ -558,6 +564,27 @@ pub mod tests {
         assert_eq!((c, v["error"]["codigo"].as_str(), v["error"]["detalles"]["campo"].as_str(), v["error"]["detalles"]["clave"].as_str()),
             (400, Some("PARAMETRO_INVALIDO"), Some("elementos[0].ruta"), Some("K2")));
         assert_eq!(ejecuciones(&cargas), 1);
+    }
+
+    #[test]
+    fn borrar_lleva_clave_pide_escribir_y_sin_respuesta_es_incierto_con_los_ids() {
+        let (n, t, cargas) = nucleo(vec![None]);
+        let a = json!({ "pagina": "p", "ids": ["rect-1", "conn-2"] });
+        let (c, v) = n.atender(&pet(&t, "/v1/sfmap_borrar", Some("B"), a.clone()));
+        assert_eq!((c, v["resultado"].as_str(), v["clave"].as_str()), (200, Some("incierto"), Some("B")));
+        assert_eq!(v["reconsultar_con"]["argumentos"]["ids"], json!(["rect-1", "conn-2"]));
+        assert!(v["que_hacer"].as_str().unwrap().contains("sin_cambios"));
+        let (c, v) = n.atender(&pet(&t, "/v1/sfmap_borrar", Some("B"), a));
+        assert_eq!((c, v["repetida"].as_bool()), (200, Some(false)));
+        assert_eq!(ejecuciones(&cargas), 2);
+        let mut cred = n.cred.lock().unwrap();
+        let lectura = cred.clientes.iter_mut().find(|c| !c.puede("escribir")).map(|c| c.token.clone());
+        drop(cred);
+        if let Some(tl) = lectura {
+            let (c, v) = n.atender(&pet(&tl, "/v1/sfmap_borrar", Some("B2"), json!({ "pagina": "p", "ids": ["x"] })));
+            assert_eq!((c, v["error"]["codigo"].as_str()), (403, Some("ALCANCE_INSUFICIENTE")));
+            assert!(v["error"]["que_hacer"].as_str().unwrap().contains("no puede borrar"));
+        }
     }
 
     #[test]

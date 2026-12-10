@@ -1,9 +1,10 @@
+import { borrar as borrarDeLaMano } from "../edicion";
 import type { Documento, Elemento, Json, Medidor } from "../modelo";
 import { decodificar, paginar } from "./cursor";
 import { planear, rechazoDe, resueltoDeCambio, type Cambio, type Escritor, type Plan } from "./cambiar";
 import {
   abrirVacio, ambiguo, appCerrada, cambioCrear, cambioMalo, cambioMapas, claveReusada, cambioLeer, cambioSeleccion, carpetaNoExiste, comoRespuesta, elementoNoExisteAbrir,
-  elementoNoExisteCambiar, elementoNoExisteCrear, ErrorApi, errorInterno, escrituraCruzada, inciertoNube, invalido, limitePeticiones, mapaNoExiste, noCambiable, nubeIncompleta, ocupado,
+  elementoNoExisteCambiar, elementoNoExisteCrear, ErrorApi, errorInterno, escrituraCruzada, idRepetido, inciertoNube, invalido, limitePeticiones, mapaNoExiste, noCambiable, nubeIncompleta, ocupado,
   rechazoRemoto, sinMapaAbierto, soloLectura, type Herramienta, type Motivo,
 } from "./errores";
 import { colorDe, nombresDe, revisarEstilo } from "./estilo";
@@ -39,6 +40,7 @@ export interface Ventana {
   agregarEnVentana(nuevos: Elemento[]): void;
   quitarEnVentana(ids: ReadonlySet<string>): void;
   reemplazarEnVentana(nuevos: Elemento[]): void;
+  borrarEnVentana(ids: ReadonlySet<string>): void;
   escritor: Escritor;
   guardarVentana(): Promise<unknown | null>;
   recargarTrasChoque(sigueIgual: () => boolean): Promise<void>;
@@ -138,6 +140,11 @@ export class ApiPuente {
         if (Object.keys(c).length === 1) return cambioMalo(`cambios[${i}]`, `cambios[${i}] no trae nada que cambiar.`);
       }
     }
+    if (h === "sfmap_borrar") {
+      const ids = a.ids as string[];
+      const i = ids.findIndex((x, n) => ids.indexOf(x) !== n);
+      if (i >= 0) return idRepetido(`ids[${i}]`);
+    }
     for (const campo of ["cursor"]) {
       if (typeof a[campo] === "string" && !decodificar(a[campo] as string, h)) return invalido(h, campo, a[campo], "un siguiente_cursor que dio esta misma herramienta");
     }
@@ -157,6 +164,7 @@ export class ApiPuente {
       case "sfmap_abrir": return this.abrir(a);
       case "sfmap_crear": return this.crear(a, ctx);
       case "sfmap_cambiar": return this.cambiar(a);
+      case "sfmap_borrar": return this.borrar(a);
     }
   }
 
@@ -550,6 +558,88 @@ export class ApiPuente {
     }
     throw escrituraCruzada(id, "sfmap_cambiar");
   }
+
+  private async borrar(a: Args): Promise<Respuesta> {
+    const h = "sfmap_borrar";
+    const pedidos = a.ids as string[];
+    const ensayo = a.ensayar === true;
+    const destino = await this.resolverMapa(h, a.pagina as string);
+    let m = await this.contenido(h, destino.id);
+    if ((await this.v.rutas()).soloLectura) throw soloLectura(h);
+    let plan = planBorrar(m.els, pedidos);
+    const salida = (p: PlanBorrar, version: number, resultado: string, enVentana = m.abierta) => ({
+      resultado, pagina: { id: m.id, version }, borrados: p.borrados.map(borradoDe), no_encontrados: p.noEncontrados, con_candado: p.conCandado,
+      sin_cambios: p.borrados.length === 0, en_ventana: enVentana,
+      ...(enVentana || p.borrados.length === 0 ? {} : { aviso: "El mapa estaba cerrado: no hay Ctrl+Z para esto en la ventana. Para que la persona pueda deshacerlo, ábrelo antes con sfmap_abrir." }),
+      contenido_no_confiable: true,
+    });
+    if (plan.borrados.length === 0) return salida(plan, m.version, ensayo ? "ensayo" : "confirmado");
+    if (typeof a.si_version === "number" && a.si_version !== m.version) throw cambioCrear(m.version);
+    if (m.abierta) {
+      await this.esperarLibre(h, m.id, false, true);
+      if (this.v.abierta()?.id !== m.id) m = await this.contenido(h, m.id);
+    }
+    if (m.abierta) {
+      m = { ...m, els: this.v.elementos(), version: this.v.abierta()?.version ?? m.version };
+      if (typeof a.si_version === "number" && a.si_version !== m.version) throw cambioCrear(m.version);
+      plan = planBorrar(m.els, pedidos);
+      const sel = this.v.seleccion();
+      const tocado = plan.borrados.find((e) => sel.has(String(e.id)));
+      if (tocado) throw ocupado(h, "seleccionado", m.id, String(tocado.id));
+    }
+    if (ensayo || plan.borrados.length === 0) return salida(plan, m.version, ensayo ? "ensayo" : "confirmado");
+    return m.abierta ? this.borrarEnVentana(m.id, pedidos, plan, salida) : this.borrarCerrado(m.id, pedidos, a.si_version, salida);
+  }
+
+  private async borrarEnVentana(id: string, pedidos: string[], plan: PlanBorrar, salida: (p: PlanBorrar, v: number, r: string) => Respuesta): Promise<Respuesta> {
+    const propios = new Set(plan.borrados.map((e) => String(e.id)));
+    const antes = ajenosDe(this.v.elementos(), propios);
+    const deshacer = () => this.v.agregarEnVentana(plan.borrados);
+    this.v.borrarEnVentana(new Set(pedidos));
+    const fallo = await this.v.guardarVentana();
+    if (fallo === null) return salida(plan, this.v.abierta()?.version ?? 0, "confirmado");
+    const f = this.v.falloDe(fallo);
+    if (f.tipo === "conflicto") {
+      await this.trasChoque(propios, antes, deshacer);
+      throw escrituraCruzada(id, "sfmap_borrar");
+    }
+    return this.falloDeEscritura("sfmap_borrar", f, id, pedidos, deshacer);
+  }
+
+  private async borrarCerrado(id: string, pedidos: string[], siVersion: unknown, salida: (p: PlanBorrar, v: number, r: string) => Respuesta): Promise<Respuesta> {
+    for (let intento = 0; intento < 2; intento++) {
+      const p = await this.leerPagina("sfmap_borrar", id);
+      const els = elementosDe(p.documento);
+      const plan = planBorrar(els, pedidos);
+      if (plan.borrados.length === 0) return salida(plan, p.version, "confirmado");
+      if (typeof siVersion === "number" && siVersion !== p.version) throw cambioCrear(p.version);
+      const doc = { ...p.documento, elements: plan.quedan as unknown as Json[] } as Documento;
+      try {
+        return salida(plan, await this.v.guardarPagina(id, p.version, doc), "confirmado");
+      } catch (e) {
+        const f = this.v.falloDe(e);
+        if (f.tipo === "conflicto") continue;
+        return this.falloDeEscritura("sfmap_borrar", f, id, pedidos);
+      }
+    }
+    throw escrituraCruzada(id, "sfmap_borrar");
+  }
 }
+
+interface PlanBorrar { quedan: Elemento[]; borrados: Elemento[]; noEncontrados: string[]; conCandado: string[] }
+
+/** Lo mismo que la tecla Suprimir: `borrar` de la edición respeta el candado y se lleva los conectores que quedan sin punta. */
+function planBorrar(els: readonly Elemento[], ids: readonly string[]): PlanBorrar {
+  const presentes = new Map(els.map((e) => [String(e.id), e]));
+  const quedan = borrarDeLaMano(els, new Set(ids));
+  const siguen = new Set(quedan.map((e) => String(e.id)));
+  return {
+    quedan, borrados: els.filter((e) => !siguen.has(String(e.id))),
+    noEncontrados: ids.filter((i) => !presentes.has(i)),
+    conCandado: ids.filter((i) => presentes.has(i) && siguen.has(i)),
+  };
+}
+
+const borradoDe = (e: Elemento) => ({ id: String(e.id), tipo: String(e.type), x: e.x, y: e.y, width: e.width, height: e.height });
 
 export const isoSinMilis = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");

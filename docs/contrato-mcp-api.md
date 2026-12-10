@@ -322,8 +322,9 @@ equivalente en el puente de archivos.
 | `sfmap_abrir` | Abre un mapa en la ventana y, si se pide, centra o encuadra un elemento y ajusta el zoom | no toca datos; cambia lo que la persona ve |
 | `sfmap_crear` | Crea notas, textos, figuras, secciones, tablas, bloques de código, conectores, imágenes y trazos de tinta en un mapa, con `estilo` opcional | sí, reversible |
 | `sfmap_cambiar` | Mueve, redimensiona, cambia el texto o el `estilo` de elementos que ya existen, por `id` | sí, reversible |
+| `sfmap_borrar` | Borra elementos por `id`, como la tecla Suprimir (contrato 1.1) | sí; reversible con el mapa abierto |
 
-Fuera de este contrato: borrar elementos; crear, renombrar, mover o
+Fuera de este contrato: crear, renombrar, mover o
 borrar mapas y carpetas; crear embeds; y las claves `doc`, `ficha`, `embed` y
 `tareasVista` (siguen en `orden.json`, pero ninguna herramienta las expone). Ningún parámetro es una URL. El
 único que es una ruta de archivo es `ruta` de una imagen en `sfmap_crear` (contrato 1.1, para que un agente incruste
@@ -419,7 +420,8 @@ imágenes que consigue o genera): se lee como lo haría la mano al arrastrar un 
   los mismos contratos que la biblioteca real. No hay variable de entorno aparte.
 - Marcas para el cliente MCP: las cuatro lecturas van con `readOnlyHint: true`; `sfmap_abrir`, `sfmap_crear` y
   `sfmap_cambiar` con `destructiveHint: false` (`sfmap_cambiar` pisa valores, pero es reversible: ver "Lo irreversible y
-  los cambios sin guardar"); `sfmap_crear` y `sfmap_cambiar` con `idempotentHint: true`.
+  los cambios sin guardar"); `sfmap_borrar` con `destructiveHint: true`; `sfmap_crear`, `sfmap_cambiar` y
+  `sfmap_borrar` con `idempotentHint: true`.
 
 ### Lo irreversible y los cambios sin guardar
 
@@ -428,8 +430,13 @@ imágenes que consigue o genera): se lee como lo haría la mano al arrastrar un 
   llamada es un solo paso de deshacer) o borrándolos. Cambiar mueve, redimensiona o retexta elementos que ya existen y
   se deshace igual: con el mapa abierto, un Ctrl+Z revierte la llamada entera; con el mapa cerrado, la respuesta trae
   `antes` con los valores previos de lo que cambió (texto incluido) y repetir `sfmap_cambiar` con ellos lo devuelve.
-  Por eso no hay confirmación en dos pasos ni alcance `borrar`: si en el futuro entra borrar, entra con el mismo
-  esquema de dos pasos que en Calendario Z.
+  Por eso no hay confirmación en dos pasos ni alcance `borrar` para esas cinco.
+- **`sfmap_borrar` (contrato 1.1) es la única que borra**, con `destructiveHint: true`. Con el mapa abierto es tan
+  reversible como la tecla Suprimir: un solo Ctrl+Z devuelve todo lo de la llamada. Con el mapa cerrado borra del
+  archivo y no hay deshacer en la ventana; la respuesta lo dice en `aviso`. A diferencia de `sfcal_borrar`, no pide
+  confirmación en dos pasos ni alcance `borrar`: usa `ensayar` y `clave` como las demás escrituras de Mapa Z y el
+  alcance `escribir`, porque con el mapa abierto lo borrado se deshace como lo de la mano. La descripción le pide al
+  agente ensayar y confirmar con la persona antes de borrar lo que ella hizo.
 - **La mano gana siempre:** ninguna herramienta pisa, descarta ni guarda por la persona un cambio suyo.
   - `MAPA_OCUPADO` solo mira el mapa que está abierto en la ventana: en `sfmap_crear` y `sfmap_cambiar`, cuando el destino es ese mapa;
     en `sfmap_abrir`, el mapa que se dejaría al cambiar de mapa, o el abierto si no cambia de mapa (centra, enfoca o
@@ -441,7 +448,7 @@ imágenes que consigue o genera): se lee como lo haría la mano al arrastrar un 
     | `guardando` | hay una edición de la persona que el autoguardado aún no escribió, o un guardado en vuelo | en crear; en abrir solo si cambia de mapa |
     | `editando` | el editor de texto está abierto o hay un gesto en curso (arrastre, trazo, botón del ratón presionado) | en crear y en toda llamada a abrir |
     | `sin_guardar` | el último guardado de la persona falló o chocó con otra versión: la barra de estado lo muestra en rojo y no se arregla solo | en crear; en abrir solo si cambia de mapa |
-    | `seleccionado` | la persona tiene seleccionado un elemento que la llamada iba a cambiar (`detalles.id` dice cuál) | solo en `sfmap_cambiar`, con el mapa abierto; no espera: una selección no se suelta sola |
+    | `seleccionado` | la persona tiene seleccionado un elemento que la llamada iba a cambiar o borrar (`detalles.id` dice cuál; en borrar, también un conector que se iría con lo pedido) | solo en `sfmap_cambiar` y `sfmap_borrar`, con el mapa abierto; no espera: una selección no se suelta sola |
 
     En `sfmap_cambiar`, `guardando`, `editando` y `sin_guardar` cuentan como en crear (con la misma espera de 3 s), y
     `seleccionado` se mira después, con la ventana ya libre. `editando` cubre también el elemento en edición y el
@@ -875,6 +882,35 @@ Cada cambio lleva `id` y al menos uno de los demás campos:
 - **Se deshace como una edición a mano:** el puente de archivos solo cambia la vista y no escribe en un mapa abierto;
   aquí el cambio entra por la misma edición de la mano y se deshace como ella.
 
+### `sfmap_borrar`
+
+Borra elementos por `id` con la misma operación que la tecla Suprimir (`borrar` de `features/edicion`): un elemento con candado no se borra, y un conector que se queda sin una de sus puntas se va con lo borrado
+(`huerfanos`). Con el mapa abierto entra como un paso `eliminar` del lienzo (un Ctrl+Z lo devuelve todo). No mueve la
+cámara ni la selección. Contrato 1.1.
+
+No la uses para vaciar un mapa entero, para borrar mapas o carpetas (no hay herramienta), para quitar sin decirle a la
+persona algo que ella ya vio, ni para mover o cambiar un elemento: para eso es `sfmap_cambiar`.
+
+| Parámetro | Tipo | Obligatorio | Nota |
+|---|---|---|---|
+| `pagina` | id o nombre exacto del mapa | sí | como en `sfmap_cambiar` |
+| `ids` | lista de 1 a 200 ids, sin repetir | sí | un id repetido es `PARAMETRO_INVALIDO` con `detalles.campo: "ids[i]"`; uno que no está en el mapa no es error: sale en `no_encontrados` |
+| `si_version` | `version` que se leyó | no | si el mapa cambió: `CAMBIO_DESDE_LA_VISTA`, sin borrar |
+| `ensayar`, `clave` | | no | `ensayar: true` devuelve lo que se borraría sin borrar ni gastar la clave; `clave` como en las demás escrituras |
+
+- **Orden de las comprobaciones:** el de `sfmap_cambiar` (puntos 1 a 11), con estas diferencias: un id que no está no
+  es `ELEMENTO_NO_EXISTE`; si nada se borraría (todo ya borrado, inexistente o con candado), `confirmado` (o `ensayo`)
+  con `sin_cambios: true` sin escribir; y `seleccionado` se mira sobre todo lo que se iría, conectores incluidos.
+- **Mapa cerrado:** se borra del archivo (`guardarPagina` con la versión leída, un reintento si choca, como
+  `sfmap_cambiar`); la respuesta trae `aviso`: no hay Ctrl+Z en la ventana y, para que la persona pueda deshacerlo, hay
+  que abrir el mapa antes con `sfmap_abrir`.
+- **Resultados:** los mismos tres de `sfmap_crear`. `reconsultar_con` es un `sfmap_leer` con los `ids` pedidos.
+- Respuesta: `{ "resultado", "pagina": { "id", "version" }, "borrados": [ { "id", "tipo", "x", "y", "width", "height" } ],
+  "no_encontrados", "con_candado", "sin_cambios", "en_ventana", "aviso"?, "repetida", "clave",
+  "contenido_no_confiable": true, "id_correlacion" }`. `borrados` va en el orden del mapa e incluye los conectores que se
+  fueron con lo pedido.
+- Alcance `escribir` (el token `mcp` lo tiene); un token de solo lectura recibe `ALCANCE_INSUFICIENTE`.
+
 ### Errores de Mapa Z
 
 Mismo formato que Calendario Z (convención 8). Los códigos comunes que Mapa Z usa (`PARAMETRO_DESCONOCIDO`,
@@ -1109,7 +1145,10 @@ elementos ni tokens.
 Contrato 1.1 (`estilo.test.ts`, `imagen.test.ts`, `imagen.rs`): un `estilo` deja el elemento igual que las acciones de
 la barra; sin `estilo` lo creado es idéntico a 1.0; la letra grande de un texto se re-maqueta; `cambiar` con `estilo`
 entra como un paso y trae `antes.estilo`; una imagen por `ruta` llega al frontend ya incrustada y una ruta mala no
-ejecuta; un SVG con script o sin tamaño se rechaza; la tinta sale igual que `crear.tinta` de la mano.
+ejecuta; un SVG con script o sin tamaño se rechaza; la tinta sale igual que `crear.tinta` de la mano. `borrar.test.ts`:
+`sfmap_borrar` con el mapa abierto es un solo paso que Ctrl+Z devuelve entero, se lleva el conector huérfano, respeta el
+candado, ensaya sin tocar, da `sin_cambios` al repetir, `MAPA_OCUPADO` con `seleccionado`, borra del archivo con el
+mapa cerrado (con `aviso`) y devuelve lo borrado ante un guardado cruzado.
 
 ### Decisiones de diseño
 

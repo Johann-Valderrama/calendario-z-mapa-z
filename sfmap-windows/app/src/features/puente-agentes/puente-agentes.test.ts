@@ -174,6 +174,7 @@ function ventanaFalsa(op: { abierto?: string } = {}) {
       const els = paginas.get(op.abierto)!.documento.elements as Elemento[];
       for (const n of nuevos) { const i = els.findIndex((e) => e.id === n.id); if (i >= 0) els[i] = n; }
     },
+    borrarEnVentana: () => undefined,
     escritor: {
       escribir: (e, t) => escribir(e, t, medidorTexto),
       remaquetar: (e) => remaquetar(e, medidorTexto),

@@ -1,6 +1,6 @@
 import { crearMedidor, primitivasCanvas, type MedidorBarra } from "../barra-contextual";
 import * as biblioteca from "../biblioteca";
-import { medidorCanvas } from "../edicion";
+import { borrar, medidorCanvas } from "../edicion";
 import { editable, editorAbierto, escribir, medidorTexto, remaquetar, textoEditable } from "../editor-texto";
 import { markdown } from "../ficha-sistema";
 import { guardadoDe } from "../guardado";
@@ -139,6 +139,7 @@ export function ventanaDeLaApp(lienzo: Lienzo, sesion: SesionPagina, arranque: {
       const porId = new Map(nuevos.map((e) => [el.id(e), e]));
       lienzo.editar("cambiar", (els) => els.map((e) => porId.get(el.id(e)) ?? e));
     },
+    borrarEnVentana(ids) { lienzo.editar("eliminar", (els) => borrar(els, ids)); },
     escritor: {
       escribir: (e, texto) => escribir(e, texto, medidorTexto),
       remaquetar: (e) => remaquetar(e, medidorTexto),

@@ -53,9 +53,26 @@ describe("las descripciones de tools/list dicen lo que dice el contrato", () => 
     expect(herramientas.find((h) => h.nombre === "sfmap_leer")!.descripcion).toContain("hasta 120 caracteres cada uno (recortado: true");
   });
 
-  it("sfmap_abrir no pide clave y sfmap_crear y sfmap_cambiar sí, como el contrato", () => {
-    expect(herramientas.filter((h) => (h as { lleva_clave?: boolean }).lleva_clave).map((h) => h.nombre)).toEqual(["sfmap_crear", "sfmap_cambiar"]);
+  it("sfmap_abrir no pide clave y sfmap_crear, sfmap_cambiar y sfmap_borrar sí, como el contrato", () => {
+    expect(herramientas.filter((h) => (h as { lleva_clave?: boolean }).lleva_clave).map((h) => h.nombre)).toEqual(["sfmap_crear", "sfmap_cambiar", "sfmap_borrar"]);
     expect(seccion("sfmap_cambiar")).toContain("`ensayar`");
+    expect(seccion("sfmap_borrar")).toContain("`ensayar`");
     expect(seccion("sfmap_abrir")).toContain("no exige `Idempotency-Key`");
+  });
+
+  it("sfmap_cambiar dice qué tipos no llevan texto, qué es sin_cambios y qué hacer para borrar", () => {
+    const d = herramientas.find((h) => h.nombre === "sfmap_cambiar")!.descripcion;
+    expect(d).toMatch(/tablas, imágenes, trazos ni incrustados/);
+    expect(d).toContain("sin_cambios");
+    expect(d).toMatch(/borrarlos \(para eso es sfmap_borrar\)/);
+  });
+
+  it("sfmap_borrar es la única destructiva y dice lo del candado, los conectores sin punta y el mapa cerrado", () => {
+    const destructivas = herramientas.filter((h) => (h as unknown as { anotaciones: { destructiveHint: boolean } }).anotaciones.destructiveHint).map((h) => h.nombre);
+    expect(destructivas).toEqual(["sfmap_borrar"]);
+    const d = herramientas.find((h) => h.nombre === "sfmap_borrar")!.descripcion;
+    expect(d).toContain("con_candado");
+    expect(d).toContain("sin una de sus puntas");
+    expect(d).toContain("no hay Ctrl+Z");
   });
 });
