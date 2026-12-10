@@ -326,6 +326,14 @@ impl Nucleo {
         };
         let clave_libre = clave.clone();
         let fallo = |codigo: u16, v: Value| (codigo, con_clave_en_error(v, clave_libre.as_deref()));
+        let args = if nombre == CREAR {
+            match super::imagen::resolver(&args) {
+                Ok(a) => a,
+                Err(e) => return fallo(400, e),
+            }
+        } else {
+            args
+        };
 
         let ctx = json!({ "cliente": cliente.nombre, "fase": "validar" });
         match self.frontend.pedir(json!({ "herramienta": nombre, "args": args, "ctx": ctx }), ESPERA_VALIDAR) {
@@ -530,6 +538,26 @@ pub mod tests {
         let (c, v) = crear(&n, &t, Some("K"), b);
         assert_eq!((c, v["resultado"].as_str(), v["repetida"].as_bool()), (200, Some("confirmado"), Some(false)));
         assert_eq!(ejecuciones(&cargas), 3);
+    }
+
+    #[test]
+    fn una_imagen_por_ruta_llega_al_frontend_incrustada_y_una_ruta_mala_no_ejecuta() {
+        let (n, t, cargas) = nucleo(vec![]);
+        let dir = crate::puente::api::comun::prueba::CarpetaTemporal::nueva("ruta");
+        let svg = dir.ruta().join("i.svg");
+        std::fs::write(&svg, "<svg viewBox=\"0 0 8 8\"/>").unwrap();
+        let a = json!({ "pagina": "p", "elementos": [{ "tipo": "imagen", "centro": { "x": 0, "y": 0 }, "ruta": svg.to_str().unwrap() }] });
+        let (c, _) = crear(&n, &t, Some("K"), a.clone());
+        assert_eq!(c, 200);
+        let enviados: Vec<Value> = cargas.lock().unwrap().iter().map(|x| x["args"]["elementos"][0].clone()).collect();
+        assert!(enviados.iter().all(|e| e["svg"] == "<svg viewBox=\"0 0 8 8\"/>" && e.get("ruta").is_none()));
+        let (c, v) = crear(&n, &t, Some("K"), a.clone());
+        assert_eq!((c, v["repetida"].as_bool()), (200, Some(true)));
+        let malo = json!({ "pagina": "p", "elementos": [{ "tipo": "imagen", "centro": { "x": 0, "y": 0 }, "ruta": "relativa.png" }] });
+        let (c, v) = crear(&n, &t, Some("K2"), malo);
+        assert_eq!((c, v["error"]["codigo"].as_str(), v["error"]["detalles"]["campo"].as_str(), v["error"]["detalles"]["clave"].as_str()),
+            (400, Some("PARAMETRO_INVALIDO"), Some("elementos[0].ruta"), Some("K2")));
+        assert_eq!(ejecuciones(&cargas), 1);
     }
 
     #[test]

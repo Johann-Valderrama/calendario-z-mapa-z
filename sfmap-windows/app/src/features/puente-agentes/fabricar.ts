@@ -1,6 +1,7 @@
 import { remaquetar, type MedidorBarra } from "../barra-contextual";
 import { crear, el, type Elemento, type EstiloTexto, type Medidor } from "../modelo";
-import { aplicarEstilo, type Estilo } from "./estilo";
+import { aplicarEstilo, colorDe, type Estilo } from "./estilo";
+import { analizarImagen, esFallo, type Natural, type PedidoImagen } from "./imagen";
 
 export interface Punto { x: number; y: number }
 
@@ -12,10 +13,15 @@ export type Pedido = (
   | { tipo: "tabla"; ref?: string; centro: Punto; celdas: string[][] }
   | { tipo: "codigo"; ref?: string; centro: Punto; codigo: string; lenguaje?: string }
   | { tipo: "conector"; ref?: string; desde: string; hasta: string }
+  | ({ tipo: "imagen"; ref?: string; centro: Punto; ancho?: number; alt?: string } & PedidoImagen)
+  | { tipo: "tinta"; ref?: string; puntos: [number, number][]; grosor?: number; color?: string; marcador?: boolean }
 ) & { estilo?: Estilo };
 
-const PREFIJOS: Record<string, string> = { nota: "sticky", texto: "text", seccion: "section", tabla: "table", codigo: "code", conector: "conn" };
-const TIPO_DOC: Record<string, string> = { nota: "shape", figura: "shape", texto: "text", seccion: "frame", tabla: "table", codigo: "code", conector: "connector" };
+export interface ImagenLista { src: string; natural: Natural }
+
+const PREFIJOS: Record<string, string> = { nota: "sticky", texto: "text", seccion: "section", tabla: "table", codigo: "code", conector: "conn", imagen: "img", tinta: "ink" };
+const TIPO_DOC: Record<string, string> = { nota: "shape", figura: "shape", texto: "text", seccion: "frame", tabla: "table", codigo: "code", conector: "connector", imagen: "image", tinta: "ink" };
+const GROSOR_TINTA = 4;
 
 export const tipoDocDe = (p: { tipo: string }) => TIPO_DOC[p.tipo] ?? p.tipo;
 export const familiaInicialDe = (p: { tipo: string }) => (p.tipo === "codigo" ? "jetbrains-mono" : "montserrat");
@@ -44,7 +50,20 @@ function centrar(e: Elemento, c: Punto): Elemento {
   return { ...e, x: c.x - el.ancho(e) / 2, y: c.y - el.alto(e) / 2 };
 }
 
-const CAMBIAN_LETRA = ["tamano", "peso", "negrita", "cursiva", "subrayado", "tachado", "familia"];
+/** Sin imagen lista (un ensayo o un SVG aún sin dibujar) sale con `src` vacío pero con su caja real. */
+function imagenDe(p: Extract<Pedido, { tipo: "imagen" }>, lista: ImagenLista | undefined, z: number, op: { ahora: number }): Elemento {
+  const a = analizarImagen(p, "");
+  const natural = lista?.natural ?? (esFallo(a) ? { width: 1, height: 1 } : a.natural);
+  const src = lista?.src ?? (!esFallo(a) && a.tipo === "datos" ? a.src : "");
+  let e = crear.imagen(p.centro, src, natural, z, p.alt, op);
+  if (p.ancho !== undefined) {
+    const w = Math.round(p.ancho), h = Math.max(1, Math.round((p.ancho * natural.height) / natural.width));
+    e = { ...e, x: p.centro.x - w / 2, y: p.centro.y - h / 2, width: w, height: h };
+  }
+  return e;
+}
+
+const CAMBIAN_LETRA =["tamano", "peso", "negrita", "cursiva", "subrayado", "tachado", "familia"];
 
 /** Un texto sin `ancho` nace ajustado a su letra: se vuelve a medir con la columna de 520, como si la mano lo escribiera ya con ese estilo. */
 function ajustarTexto(e: Elemento, m: MedidorBarra): Elemento {
@@ -54,7 +73,7 @@ function ajustarTexto(e: Elemento, m: MedidorBarra): Elemento {
 }
 
 export function fabricar(pedidos: readonly Pedido[], ids: readonly string[], z0: number, medidor: Medidor,
-  destino: (v: string) => string, ahora = Date.now(), medidorEstilo?: MedidorBarra): Elemento[] {
+  destino: (v: string) => string, ahora = Date.now(), medidorEstilo?: MedidorBarra, imagenes: readonly (ImagenLista | undefined)[] = []): Elemento[] {
   let z = z0;
   const op = { ahora };
   return pedidos.map((p, i) => {
@@ -75,6 +94,13 @@ export function fabricar(pedidos: readonly Pedido[], ids: readonly string[], z0:
       case "tabla": e = crear.tabla(p.centro, p.celdas, z++, medidor, op); break;
       case "codigo": e = crear.codigo(p.centro, p.codigo, z++, p.lenguaje ?? "ts", op); break;
       case "conector": e = crear.conector(destino(p.desde), destino(p.hasta), -1, undefined, undefined, op); break;
+      case "imagen": e = imagenDe(p, imagenes[i], z++, op); break;
+      case "tinta": {
+        const pts = p.puntos.map(([x, y]) => ({ x, y, p: 0.5 }));
+        const color = p.color === undefined ? undefined : colorDe(p.color, "trazo") ?? undefined;
+        e = crear.tinta(pts, z++, p.grosor ?? GROSOR_TINTA, p.marcador ?? false, color, op)!;
+        break;
+      }
     }
     if (p.estilo && medidorEstilo) {
       e = aplicarEstilo(e, p.estilo, medidorEstilo);

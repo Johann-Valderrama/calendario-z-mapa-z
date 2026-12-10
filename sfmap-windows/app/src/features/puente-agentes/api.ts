@@ -6,8 +6,9 @@ import {
   elementoNoExisteCambiar, elementoNoExisteCrear, ErrorApi, errorInterno, escrituraCruzada, inciertoNube, invalido, limitePeticiones, mapaNoExiste, noCambiable, nubeIncompleta, ocupado,
   rechazoRemoto, sinMapaAbierto, soloLectura, type Herramienta, type Motivo,
 } from "./errores";
-import { revisarEstilo } from "./estilo";
-import { fabricar, familiaInicialDe, idsDerivados, resueltoDe, tipoDocDe, type Pedido } from "./fabricar";
+import { colorDe, nombresDe, revisarEstilo } from "./estilo";
+import { fabricar, familiaInicialDe, idsDerivados, resueltoDe, tipoDocDe, type ImagenLista, type Pedido } from "./fabricar";
+import { analizarImagen, esFallo, svgParaDibujar, type Natural } from "./imagen";
 import { acotado, corto, resumen, textoVisible } from "./resumen";
 import { esHerramienta, validar, VERSION_CONTRATO } from "./validar";
 
@@ -44,6 +45,7 @@ export interface Ventana {
   zSiguiente(): number;
   medidor: Medidor;
   dormir(ms: number): Promise<void>;
+  rasterizarSvg(svg: string, natural: Natural): Promise<string>;
 }
 
 export interface Ctx { cliente: string; fase: "validar" | "ejecutar"; clave?: string; semilla?: string }
@@ -112,6 +114,13 @@ export class ApiPuente {
         if (p.estilo !== undefined) {
           const mal = revisarEstilo(p.estilo, tipoDocDe(p), `elementos[${i}].estilo`, familiaInicialDe(p));
           if (mal) return invalido(h, mal.campo, valorEn(a, mal.campo), mal.esperado);
+        }
+        if (p.tipo === "imagen") {
+          const r = analizarImagen(p, `elementos[${i}]`);
+          if (esFallo(r)) return invalido(h, r.campo, r.recibido ?? valorEn(a, r.campo), r.esperado);
+        }
+        if (p.tipo === "tinta" && p.color !== undefined && colorDe(p.color, "trazo") === undefined) {
+          return invalido(h, `elementos[${i}].color`, p.color, `un nombre de la paleta (${nombresDe("trazo").join(", ")}) o un color #rrggbb`);
         }
         const r = p.ref;
         if (r === undefined) continue;
@@ -336,13 +345,33 @@ export class ApiPuente {
     if (m.abierta) await this.esperarLibre(h, m.id, false, true);
     if (m.abierta && this.v.abierta()?.id !== m.id) m = await this.contenido(h, m.id);
     if (m.abierta) m = { ...m, els: this.v.elementos(), version: this.v.abierta()?.version ?? m.version };
+    const imagenes = ensayo ? [] : await this.imagenesListas(pedidos);
     const z = m.abierta ? this.v.zSiguiente() : zSiguienteDe(m.els);
-    const nuevos = fabricar(pedidos, ids, z, this.v.medidor, destinoDe, Date.now(), this.v.escritor.medidorEstilo);
+    const nuevos = fabricar(pedidos, ids, z, this.v.medidor, destinoDe, Date.now(), this.v.escritor.medidorEstilo, imagenes);
     const salida = (version: number, resultado: string) => ({
       resultado, pagina: { id: m.id, version }, elementos: nuevos.map((e, i) => resueltoDe(e, pedidos[i].ref)), en_ventana: m.abierta,
     });
     if (ensayo) return salida(m.version, "ensayo");
     return m.abierta ? this.escribirEnVentana(m.id, nuevos, salida) : this.escribirCerrado(m.id, nuevos, pedidos, ids, salida);
+  }
+
+  private async imagenesListas(pedidos: Pedido[]): Promise<(ImagenLista | undefined)[]> {
+    const out: (ImagenLista | undefined)[] = [];
+    for (let i = 0; i < pedidos.length; i++) {
+      const p = pedidos[i];
+      if (p.tipo !== "imagen") { out.push(undefined); continue; }
+      const a = analizarImagen(p, `elementos[${i}]`);
+      if (esFallo(a)) throw invalido("sfmap_crear", a.campo, a.recibido ?? valorEn({ elementos: pedidos }, a.campo), a.esperado);
+      if (a.tipo === "datos") { out.push({ src: a.src, natural: a.natural }); continue; }
+      let src: string;
+      try {
+        src = await this.v.rasterizarSvg(svgParaDibujar(a.svg, a.natural), a.natural);
+      } catch {
+        throw invalido("sfmap_crear", `elementos[${i}].svg`, undefined, "un SVG que el navegador pueda dibujar (revisa que sea XML bien formado)");
+      }
+      out.push({ src, natural: a.natural });
+    }
+    return out;
   }
 
   private yaEscritos(els: readonly Elemento[], ids: string[], pedidos: Pedido[]) {

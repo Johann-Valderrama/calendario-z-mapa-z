@@ -320,13 +320,15 @@ equivalente en el puente de archivos.
 | `sfmap_leer` | Lee los elementos de un mapa, con filtros y paginación | no |
 | `sfmap_seleccion` | Lo que la persona tiene seleccionado ahora ("esto") | no |
 | `sfmap_abrir` | Abre un mapa en la ventana y, si se pide, centra o encuadra un elemento y ajusta el zoom | no toca datos; cambia lo que la persona ve |
-| `sfmap_crear` | Crea notas, textos, figuras, secciones, tablas, bloques de código y conectores en un mapa | sí, reversible |
-| `sfmap_cambiar` | Mueve, redimensiona o cambia el texto de elementos que ya existen, por `id` | sí, reversible |
+| `sfmap_crear` | Crea notas, textos, figuras, secciones, tablas, bloques de código, conectores, imágenes y trazos de tinta en un mapa, con `estilo` opcional | sí, reversible |
+| `sfmap_cambiar` | Mueve, redimensiona, cambia el texto o el `estilo` de elementos que ya existen, por `id` | sí, reversible |
 
 Fuera de este contrato: borrar elementos; crear, renombrar, mover o
-borrar mapas y carpetas; crear imágenes, embeds y tinta; y las claves `doc`, `ficha`, `embed` y
-`tareasVista` (siguen en `orden.json`, pero ninguna herramienta las expone). Ninguna herramienta recibe una
-ruta de archivo ni una URL: todo lo que lee sale de la biblioteca de mapas por la app, nunca del disco por fuera.
+borrar mapas y carpetas; crear embeds; y las claves `doc`, `ficha`, `embed` y
+`tareasVista` (siguen en `orden.json`, pero ninguna herramienta las expone). Ningún parámetro es una URL. El
+único que es una ruta de archivo es `ruta` de una imagen en `sfmap_crear` (contrato 1.1, para que un agente incruste
+imágenes que consigue o genera): se lee como lo haría la mano al arrastrar un archivo, solo si es una imagen de hasta
+32 MiB; el resto sale de la biblioteca de mapas por la app.
 
 **Lo que es de Mapa Z dentro de las convenciones comunes:**
 
@@ -634,7 +636,28 @@ nombre de hasta 200 caracteres que solo vale dentro de la llamada, para conectar
 | `tabla` | `celdas`: lista de filas, cada una lista de textos (1 a 100 filas, 1 a 20 columnas); la primera fila es el encabezado | tabla con anchos medidos (`crear.tabla`) |
 | `codigo` | `codigo` (obligatorio), `lenguaje` (hasta 40 caracteres; por defecto `ts`) | bloque de código (`crear.codigo`) |
 | `conector` | `desde`, `hasta`: id de un elemento del mapa o `ref` de uno de la misma llamada | flecha que la app enruta sola (`crear.conector`) |
+| `imagen` (1.1) | `centro`; exactamente una fuente: `ruta`, `svg` o `datos` con `mime`; `ancho` (8 a 4000, opcional), `alt` (opcional) | imagen incrustada como data URL, igual que la que pega la mano (`crear.imagen`: lado mayor hasta 520); con `ancho`, ese ancho y el alto de su proporción |
+| `tinta` (1.1) | `puntos`: 2 a 5000 pares `[x, y]` en coordenadas del mapa; `grosor` (1 a 26, por defecto 4 como el lápiz), `color` (nombre de la paleta, `tema` o `#rrggbb`; por defecto el del tema), `marcador` (resaltador) | trazo de tinta con presión 0,5 en cada punto (`crear.tinta`) |
 
+- **Fuentes de una imagen (1.1).** Una y solo una; ninguna o dos son `PARAMETRO_INVALIDO` (`detalles.campo`
+  `elementos[i]` o la segunda fuente). El tope es el del formato para una imagen, 32 MiB (`LIMITE_IMAGEN_BYTES`,
+  `ArchivoSFMap.swift:63`); `svg` y `datos` viajan en el cuerpo, así que en la práctica caben hasta 1 MiB por llamada.
+  - `ruta`: ruta absoluta de un archivo local `png`, `jpg`, `jpeg`, `gif`, `webp` o `svg`. La lee el núcleo Rust de la
+    app antes de validar (`src-tauri/src/puente/api/imagen.rs`) y la cambia por `svg` o por `datos` + `mime`; la huella
+    de la clave se calcula con la ruta. Ruta relativa, archivo que no existe o es carpeta, extensión no admitida, más de
+    32 MiB o contenido que no es esa imagen (la firma no coincide) son `PARAMETRO_INVALIDO` con
+    `detalles.campo: "elementos[i].ruta"`, `recibido`, `esperado` y un `que_hacer` para cada caso. sfmap no descarga
+    URLs: el agente baja la imagen y pasa su ruta o sus datos.
+  - `svg`: el marcado completo, con `width` y `height` en px o un `viewBox` en la etiqueta `<svg>` (con uno solo de los
+    dos, el otro sale de la proporción del `viewBox`), hasta 20 000 por lado. Se rechaza si trae `<script>`, un
+    manejador `on…=`, `<foreignObject>`, `<!DOCTYPE>`/`<!ENTITY>`, `javascript:`, `@import`, o un `href`/`url()` que
+    no sea `#…` (o, en `href`, una imagen `data:` png, jpeg, gif o webp). El formato solo guarda imágenes raster con
+    firma (`revisarImagen`), así que el SVG se dibuja a PNG en la ventana (al doble de su tamaño natural, hasta 2048 de
+    lado) y se guarda así, con `naturalWidth`/`naturalHeight` del SVG. Uno que el navegador no logra dibujar es
+    `PARAMETRO_INVALIDO` en `elementos[i].svg`, sin escribir. En un ensayo no se dibuja.
+  - `datos` + `mime`: base64 sin el prefijo `data:` de un `image/png`, `image/jpeg`, `image/gif` o `image/webp`; el
+    tamaño se lee de la cabecera. Base64 roto, `mime` que no coincide con la firma de los datos o falta de `mime` son
+    `PARAMETRO_INVALIDO` con su campo.
 - Todo texto llega hasta 10 000 caracteres. Un campo que no es de ese `tipo` es `PARAMETRO_DESCONOCIDO`.
 - **`estilo` (contrato 1.1):** todo elemento acepta un `estilo` opcional (ver "El objeto `estilo`" abajo). Se aplica después
   de la fábrica con las mismas acciones de la barra de la mano, así el elemento queda como si la persona lo hubiera
@@ -896,6 +919,8 @@ solo ids, números, motivos, nombres de campo y la clave.
 | `PARAMETRO_INVALIDO` | todas | por HTTP, ruta o método inexistente (`detalles.campo: "ruta"`, 404) o cuerpo de más de 1 MiB (`detalles.campo: "cuerpo"`, 413); ver "Tope de cuerpo" | En `sfmap_crear`: "No se escribió nada. Manda menos elementos por llamada (parte la lista en varias) y repite con `clave` = `detalles.clave`." En `sfmap_cambiar`, lo mismo con "menos cambios". En las demás: "Manda menos datos en la llamada. Corrígelo y repite." Ruta: "GET /v1 devuelve el OpenAPI con las rutas válidas (todas son POST /v1/<herramienta>). Corrígelo y repite." |
 | `PARAMETRO_INVALIDO` | todas | los argumentos no son un objeto JSON (`detalles.campo: "argumentos"`; en `sfmap_crear`, con `detalles.clave`) | En `sfmap_crear`: "Manda un objeto JSON con los parámetros de la herramienta (GET /v1 o tools/list tienen el esquema). Corrige ese campo y repite con `clave` = `detalles.clave`." En las demás, el mismo texto terminado en "Corrígelo y repite." |
 | `PARAMETRO_INVALIDO` | `sfmap_cambiar` | un cambio pide lo que ese elemento no admite: `x`, `y`, `width`, `height` o `texto` en un conector; `texto` en una tabla, imagen, trazo o incrustado; cualquier cambio a un elemento con candado (`detalles.campo` = `cambios[i].…`) | "No se escribió nada. Ese elemento no admite ese cambio (un conector sigue a las figuras que une; un elemento con candado no se toca). Quítalo de `cambios` o cambia otro campo, y repite con `clave` = `detalles.clave`." |
+| `PARAMETRO_INVALIDO` | `sfmap_crear`, `sfmap_cambiar` | (1.1) un `estilo` con un campo que ese tipo no admite, un color que no se entiende, un peso que la familia no tiene o `peso` con `negrita` (`detalles.campo` = `….estilo.<campo>`) | "`<campo>` debe ser <lo válido, con la lista>; recibí <valor>. Corrige ese campo y repite con `clave` = `detalles.clave`." |
+| `PARAMETRO_INVALIDO` | `sfmap_crear` | (1.1) una imagen sin fuente o con más de una, una `ruta` que no se puede incrustar, un `svg` peligroso, sin tamaño o que no se dibuja, unos `datos` rotos o con otro `mime`, o el `color` de una tinta que no se entiende | el `que_hacer` dice qué cambiar en ese campo (ver "Fuentes de una imagen") y termina en repetir con `clave` = `detalles.clave` |
 | `PARAMETRO_INVALIDO` | `sfmap_cambiar` | un `id` repetido en `cambios`, o un cambio sin ningún campo aparte de `id` | "No se escribió nada. Cada elemento va una sola vez en `cambios` y con al menos un campo para cambiar. Corrígelo y repite con `clave` = `detalles.clave`." |
 | `RESPUESTA_DEMASIADO_GRANDE` | todas (en la práctica las tres listas: `sfmap_leer` y `sfmap_seleccion` con `detalle: "completo"`, y `sfmap_mapas`; `sfmap_crear` no llega, ver "Tope de respuesta") | la respuesta pasaría de 1 MiB: `detalles.bytes`, `detalles.tope` y, en una lista de más de un elemento, `detalles.limite_sugerido`; HTTP 400. Nada se movió ni se escribió por esta respuesta: las cuatro herramientas que llegan a él no escriben | En `sfmap_leer`: "No repitas igual: la respuesta pasaría de 1 MiB. Pide menos de una vez: `limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), `detalle: "corto"`, o filtra con `ids`, `tipos` o `texto`; y repite." En `sfmap_seleccion`, lo mismo con "`limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), o `detalle: "corto"`". En `sfmap_mapas`, con "`limite` = `detalles.limite_sugerido` si viene (y sigue con `siguiente_cursor`), o filtra con `texto` o `carpeta`". En `sfmap_crear`: "La llamada pudo haber escrito, pero su respuesta pasaría de 1 MiB. No repitas: mira qué quedó con sfmap_leer (`detalle: "corto"`) y, si falta algo, dile a la persona que Mapa Z falló y dale el `id_correlacion`." En las demás: "No repitas igual: la respuesta pasaría de 1 MiB. Dile a la persona que Mapa Z falló y dale el `id_correlacion`." |
 | `PARAMETRO_INVALIDO` | `sfmap_abrir` | sin `pagina`, `centrar` ni `enfocar`: llamada vacía o con solo `zoom` (el puente de archivos la ignora en silencio) | "sfmap_abrir necesita `pagina`, `centrar` o `enfocar`; con solo `zoom` no sabe dónde aplicarlo. Repite agregando `pagina` (un id de sfmap_mapas; para cambiar solo el zoom del mapa abierto, el id de `abierto` que da sfmap_estado), `centrar` o `enfocar` (un id de sfmap_leer)." |
@@ -1077,14 +1102,21 @@ lo de una llamada de `cambios` y devuelve el texto anterior. Con un guardado cru
 elementos vuelven a como estaban.
 
 Cada código de error de la tabla tiene su caso, y cada respuesta trae `id_correlacion`. Ningún esquema de herramienta
-tiene un parámetro de ruta, archivo o URL, y `api-registro.jsonl` no contiene textos de elementos ni tokens.
+tiene un parámetro de archivo o URL, el único de ruta es `ruta` de la imagen (`imagen.rs` y la prueba
+`solo_la_imagen_lleva_ruta_y_ningun_parametro_es_archivo_o_url`), y `api-registro.jsonl` no contiene textos de
+elementos ni tokens.
+
+Contrato 1.1 (`estilo.test.ts`, `imagen.test.ts`, `imagen.rs`): un `estilo` deja el elemento igual que las acciones de
+la barra; sin `estilo` lo creado es idéntico a 1.0; la letra grande de un texto se re-maqueta; `cambiar` con `estilo`
+entra como un paso y trae `antes.estilo`; una imagen por `ruta` llega al frontend ya incrustada y una ruta mala no
+ejecuta; un SVG con script o sin tamaño se rechaza; la tinta sale igual que `crear.tinta` de la mano.
 
 ### Decisiones de diseño
 
 - **Pocas herramientas:** las cuatro claves de vista (`abrir`, `centrar`, `enfocar`, `zoom`)
-  van en una sola herramienta, `sfmap_abrir`, y los 7 tipos que se pueden crear van en una sola, `sfmap_crear`, con una
-  lista. `doc`, `ficha`, `embed` y `tareasVista` quedan solo en el puente de archivos: `doc` y `embed` abren archivos
-  y URL, y ninguna herramienta recibe rutas ni URL.
+  van en una sola herramienta, `sfmap_abrir`, y los 7 tipos que se pueden crear (9 desde 1.1, con imagen y tinta) van
+  en una sola, `sfmap_crear`, con una lista. `doc`, `ficha`, `embed` y `tareasVista` quedan solo en el puente de
+  archivos: `doc` y `embed` abren archivos y URL.
 - **La mano gana siempre:** ninguna escritura del agente se mezcla con cambios sin guardar de la
   persona; el agente recibe `MAPA_OCUPADO` y se lo dice. Por eso `sfmap_abrir` comprueba antes de cambiar de mapa,
   a diferencia de la orden `abrir` del puente de archivos.

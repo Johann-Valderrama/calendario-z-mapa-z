@@ -3,6 +3,7 @@ mod credencial;
 mod herramientas;
 mod http;
 mod idempotencia;
+mod imagen;
 pub mod mcp;
 mod nucleo;
 mod servidor;

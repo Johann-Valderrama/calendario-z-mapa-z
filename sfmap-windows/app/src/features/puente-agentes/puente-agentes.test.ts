@@ -186,6 +186,7 @@ function ventanaFalsa(op: { abierto?: string } = {}) {
     zSiguiente: () => 3,
     medidor,
     dormir: async () => undefined,
+    rasterizarSvg: async () => "data:image/png;base64,",
   };
   return { v, paginas, estado };
 }

@@ -155,5 +155,19 @@ export function ventanaDeLaApp(lienzo: Lienzo, sesion: SesionPagina, arranque: {
     zSiguiente: () => lienzo.zSiguiente,
     medidor: medidorCanvas,
     dormir,
+    rasterizarSvg,
   };
+}
+
+// El formato solo admite imágenes raster con firma (revisarImagen), así que un SVG entra dibujado a PNG, al doble para que se vea nítido.
+async function rasterizarSvg(svg: string, n: { width: number; height: number }): Promise<string> {
+  const escala = Math.min(2, 2048 / Math.max(n.width, n.height));
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(n.width * escala));
+  c.height = Math.max(1, Math.round(n.height * escala));
+  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
 }

@@ -124,6 +124,8 @@ fn prefijo(e: &Value) -> Option<String> {
         "tabla" => "table".into(),
         "codigo" => "code".into(),
         "conector" => "conn".into(),
+        "imagen" => "img".into(),
+        "tinta" => "ink".into(),
         _ => return None,
     })
 }
@@ -202,11 +204,16 @@ mod tests {
     }
 
     #[test]
-    fn ningun_parametro_es_ruta_archivo_o_url() {
+    fn solo_la_imagen_lleva_ruta_y_ningun_parametro_es_archivo_o_url() {
         let texto = FUENTE.to_lowercase();
-        for p in ["\"ruta\"", "\"archivo\"", "\"url\"", "\"path\"", "\"file\""] {
+        for p in ["\"archivo\"", "\"url\"", "\"path\"", "\"file\""] {
             assert!(!texto.contains(p), "{p}");
         }
+        assert_eq!(texto.matches("\"ruta\"").count(), 1);
+        let variantes = buscar("sfmap_crear").unwrap()["parametros"]["properties"]["elementos"]["items"]["oneOf"].as_array().unwrap();
+        let con_ruta: Vec<&Value> = variantes.iter().filter(|v| v["properties"].get("ruta").is_some()).collect();
+        assert_eq!(con_ruta.len(), 1);
+        assert_eq!(con_ruta[0]["properties"]["tipo"]["const"], "imagen");
     }
 
     #[test]
@@ -227,8 +234,8 @@ mod tests {
     #[test]
     fn los_ids_previstos_siguen_el_formato_del_original() {
         let s = "0".repeat(64);
-        let el = json!([{ "tipo": "figura", "forma": "rect" }, { "tipo": "conector" }, { "tipo": "nota" }]);
-        assert_eq!(ids_previstos(&s, &el), ["rect-00000000-0", "conn-00000000-1", "sticky-00000000-2"]);
+        let el = json!([{ "tipo": "figura", "forma": "rect" }, { "tipo": "conector" }, { "tipo": "nota" }, { "tipo": "imagen" }, { "tipo": "tinta" }]);
+        assert_eq!(ids_previstos(&s, &el), ["rect-00000000-0", "conn-00000000-1", "sticky-00000000-2", "img-00000000-3", "ink-00000000-4"]);
     }
 
     #[test]
