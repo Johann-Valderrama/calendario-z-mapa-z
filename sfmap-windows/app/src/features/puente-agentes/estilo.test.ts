@@ -124,6 +124,23 @@ describe("estilo aplicado con las mismas acciones de la mano", () => {
   });
 });
 
+describe("conectores ruteados como los de la mano", () => {
+  it("un conector creado por el agente nace con su ruta (sin points no se pinta)", async () => {
+    const f = ventana();
+    await new ApiPuente(f.v).atender("sfmap_crear", { pagina: "p", elementos: [{ tipo: "conector", desde: "rect-1", hasta: "text-1", estilo: { clase: "agente" } }] }, ejecutar);
+    const c = (f.pagina.documento.elements as Elemento[]).find((e) => e.id === "conn-e13wu1of-0")!;
+    expect((c.points as unknown[]).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("mover una figura con sfmap_cambiar re-rutea sus conectores en el mismo paso", async () => {
+    const f = ventana("p");
+    await new ApiPuente(f.v).atender("sfmap_cambiar", { pagina: "p", cambios: [{ id: "rect-1", y: 200 }] }, ejecutar);
+    const c = (f.pagina.documento.elements as Elemento[]).find((e) => e.id === "conn-1")!;
+    expect((c.points as unknown[]).length).toBeGreaterThanOrEqual(2);
+    expect(f.estado.reemplazos).toBe(1);
+  });
+});
+
 describe("sfmap_cambiar con estilo", () => {
   it("con el mapa abierto entra como un paso, trae antes.estilo y repetir no cambia nada", async () => {
     const f = ventana("p");

@@ -1,5 +1,6 @@
 import { borrar as borrarDeLaMano } from "../edicion";
 import type { Documento, Elemento, Json, Medidor } from "../modelo";
+import { reencaminarAfectados, rutear } from "../ruteo-conector";
 import { decodificar, paginar } from "./cursor";
 import { planear, rechazoDe, resueltoDeCambio, type Cambio, type Escritor, type Plan } from "./cambiar";
 import {
@@ -355,7 +356,7 @@ export class ApiPuente {
     if (m.abierta) m = { ...m, els: this.v.elementos(), version: this.v.abierta()?.version ?? m.version };
     const imagenes = ensayo ? [] : await this.imagenesListas(pedidos);
     const z = m.abierta ? this.v.zSiguiente() : zSiguienteDe(m.els);
-    const nuevos = fabricar(pedidos, ids, z, this.v.medidor, destinoDe, Date.now(), this.v.escritor.medidorEstilo, imagenes);
+    const nuevos = conRutas(fabricar(pedidos, ids, z, this.v.medidor, destinoDe, Date.now(), this.v.escritor.medidorEstilo, imagenes), m.els);
     const salida = (version: number, resultado: string) => ({
       resultado, pagina: { id: m.id, version }, elementos: nuevos.map((e, i) => resueltoDe(e, pedidos[i].ref)), en_ventana: m.abierta,
     });
@@ -525,10 +526,11 @@ export class ApiPuente {
 
   private async cambiarEnVentana(id: string, planes: Plan[], salida: (p: Plan[], v: number, r: string) => Respuesta): Promise<Respuesta> {
     const cambiados = planes.filter((p) => p.campos.length > 0);
-    const propios = new Set(cambiados.map((p) => p.id));
+    const rutas = rutasTrasCambio(this.v.elementos(), cambiados);
+    const propios = new Set([...cambiados.map((p) => p.id), ...rutas.nuevas.map((e) => String(e.id))]);
     const antes = ajenosDe(this.v.elementos(), propios);
-    const deshacer = () => this.v.reemplazarEnVentana(cambiados.map((p) => p.original));
-    this.v.reemplazarEnVentana(cambiados.map((p) => p.nuevo));
+    const deshacer = () => this.v.reemplazarEnVentana([...cambiados.map((p) => p.original), ...rutas.originales]);
+    this.v.reemplazarEnVentana([...cambiados.map((p) => p.nuevo), ...rutas.nuevas]);
     const fallo = await this.v.guardarVentana();
     if (fallo === null) return salida(planes, this.v.abierta()?.version ?? 0, "confirmado");
     const f = this.v.falloDe(fallo);
@@ -546,7 +548,8 @@ export class ApiPuente {
       const planes = this.planes(els, cambios);
       if (planes.every((x) => x.campos.length === 0)) return salida(planes, p.version, "confirmado");
       if (typeof siVersion === "number" && siVersion !== p.version) throw cambioCrear(p.version);
-      const nuevos = new Map(planes.filter((x) => x.campos.length > 0).map((x) => [x.id, x.nuevo]));
+      const cambiados = planes.filter((x) => x.campos.length > 0);
+      const nuevos = new Map([...cambiados.map((x) => [x.id, x.nuevo] as const), ...rutasTrasCambio(els, cambiados).nuevas.map((e) => [String(e.id), e] as const)]);
       const doc = { ...p.documento, elements: els.map((e) => nuevos.get(String(e.id)) ?? e) as unknown as Json[] } as Documento;
       try {
         return salida(planes, await this.v.guardarPagina(id, p.version, doc), "confirmado");
@@ -624,6 +627,24 @@ export class ApiPuente {
     }
     throw escrituraCruzada(id, "sfmap_borrar");
   }
+}
+
+// Abrir un documento no re-rutea (ruteo-conector): un conector sin `points` no se pinta, así que el de la llamada nace ruteado como el de la herramienta Conectar.
+function conRutas(nuevos: Elemento[], els: readonly Elemento[]): Elemento[] {
+  const todos = [...els, ...nuevos];
+  return nuevos.map((e) => (e.type === "connector" ? rutear(e, todos) : e));
+}
+
+const CAJA = ["x", "y", "width", "height"];
+
+/** Al mover o redimensionar, la mano re-rutea los conectores colgados de lo movido; estos son los que cambian. */
+function rutasTrasCambio(els: readonly Elemento[], planes: Plan[]): { nuevas: Elemento[]; originales: Elemento[] } {
+  const movidos = planes.filter((p) => p.campos.some((c) => CAJA.includes(c))).map((p) => p.id);
+  if (!movidos.length) return { nuevas: [], originales: [] };
+  const porId = new Map(planes.map((p) => [p.id, p.nuevo]));
+  const nuevas = reencaminarAfectados(els.map((e) => porId.get(String(e.id)) ?? e), movidos);
+  const ids = new Set(nuevas.map((e) => String(e.id)));
+  return { nuevas, originales: els.filter((e) => ids.has(String(e.id))) };
 }
 
 interface PlanBorrar { quedan: Elemento[]; borrados: Elemento[]; noEncontrados: string[]; conCandado: string[] }
