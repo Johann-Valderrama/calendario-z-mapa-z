@@ -179,6 +179,7 @@ function ventanaFalsa(op: { abierto?: string } = {}) {
       remaquetar: (e) => remaquetar(e, medidorTexto),
       textoDe: textoEditable,
       admiteTexto: editable,
+      medidorEstilo: medidorTexto,
     },
     guardarVentana: async () => null,
     recargarTrasChoque: async () => undefined,
@@ -274,7 +275,7 @@ describe("API sobre una ventana falsa", () => {
     f.estado.sel.add("rect-p1-1");
     const api = new ApiPuente(f.v);
     const e = await api.atender("sfmap_estado", {}, ejecutar) as { ok: Record<string, unknown> };
-    expect(e.ok).toMatchObject({ version_contrato: "1.0", listo: true, biblioteca: { modo: "local", aislada: true, solo_lectura: false },
+    expect(e.ok).toMatchObject({ version_contrato: "1.1", listo: true, biblioteca: { modo: "local", aislada: true, solo_lectura: false },
       abierto: { id: "pag-01", version: 7, cambios_sin_guardar: false }, contenido_no_confiable: true });
     const s = await api.atender("sfmap_seleccion", {}, ejecutar) as { ok: Record<string, unknown> };
     expect(s.ok).toMatchObject({ page_id: "pag-01", ids: ["rect-p1-1"], elementos: [{ id: "rect-p1-1", tipo: "shape", titulo: "Cotizar" }], siguiente_cursor: null });

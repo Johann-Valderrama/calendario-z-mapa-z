@@ -6,7 +6,7 @@ export { registrarAccionBarra, accionBarra, type NombreAccion } from "./acciones
 export { planDe, idsDe, type Pieza, type PiezaBoton, type Icono } from "./plan";
 export { instalarCromo, aplicarVariables, variablesDe, iconoBisel, CSS as CSS_CROMO, RADIO, RADIO_CHICO, AIRE_CROMO, clampEscalaUI, clampAnchoLateral, fuenteQueCabe } from "./cromo";
 export { ICONOS, svgIcono, interiorDe } from "./iconos";
-export { Recientes, almacenLocal, TOPE_RECIENTES, ALTO as ALTO_ESPECTRO, ALTO_RECIENTES, cajasEspectro, colorEn, zona, hex, hsvARgb, type Caja, type Rgb, type Zona } from "./espectro";
+export { Recientes, almacenLocal, TOPE_RECIENTES, ALTO as ALTO_ESPECTRO, ALTO_RECIENTES, cajasEspectro, colorEn, zona, hex, rgba, leer as leerColor, hsvARgb, type Caja, type Rgb, type Zona } from "./espectro";
 export { pintarEspectro } from "./pintar-espectro";
 export * as paletas from "./paletas";
 export {

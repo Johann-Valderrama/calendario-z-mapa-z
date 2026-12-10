@@ -636,6 +636,46 @@ nombre de hasta 200 caracteres que solo vale dentro de la llamada, para conectar
 | `conector` | `desde`, `hasta`: id de un elemento del mapa o `ref` de uno de la misma llamada | flecha que la app enruta sola (`crear.conector`) |
 
 - Todo texto llega hasta 10 000 caracteres. Un campo que no es de ese `tipo` es `PARAMETRO_DESCONOCIDO`.
+- **`estilo` (contrato 1.1):** todo elemento acepta un `estilo` opcional (ver "El objeto `estilo`" abajo). Se aplica después
+  de la fábrica con las mismas acciones de la barra de la mano, así el elemento queda como si la persona lo hubiera
+  pintado con la barra y lo sigue editando con ella. Un `texto` sin `ancho` cuya letra cambia se vuelve a medir con la
+  columna de 520 y nace ajustado a la letra nueva.
+
+#### El objeto `estilo`
+
+Lo usan `sfmap_crear` (en cada elemento) y `sfmap_cambiar` (en cada cambio). Solo cuenta lo que se manda. Pasa por las
+funciones de la barra contextual (`features/barra-contextual`: `ponerColor`, `ponerTrazo`, `aplicarTipografia` y los
+parches de opacidad, tinte, clase y puntas), con los mismos límites que sus controles.
+
+| Campo | Valor | Qué hace (en qué tipos) |
+|---|---|---|
+| `relleno` | color | relleno de una figura o nota; los nombres dan el tono aclarado de `RELLENOS` (shape) |
+| `borde` | color | color del borde (shape, frame) o de la tinta (ink) |
+| `color_texto` | color | color de la letra (shape, frame, text, table, code) |
+| `resaltado` | `amarillo`, `verde`, `cian`, `rosa`, `morado`, `oro`, `tema` o `#rrggbb` (queda `rgba(…,0.55)`) | resaltado del texto (los mismos tipos que `color_texto`) |
+| `linea` | `solido`, `discontinuo`, `punteado` | línea del borde (shape, frame) |
+| `grosor` | 0 a 12 (borde); 1 a 26 (tinta) | grosor del borde (shape, frame) o de la tinta (ink) |
+| `esquinas` | 0 a 64 | radio de las esquinas (shape, frame) |
+| `opacidad` | 0,05 a 1, redondeado a 2 decimales | todos los tipos |
+| `tamano` | 6 a 400 | tamaño del renglón más grande; el resto escala con él y se re-maqueta con el medidor. En una figura o nota la letra se encoge hasta caber (`ajustar` de la mano): para un rótulo grande hay que agrandar la caja (shape, text, table, code) |
+| `peso` | 300 a 900 de 100 en 100, solo los de la familia (`PESOS`) | peso de la letra; no va junto con `negrita` |
+| `negrita` | booleano | `true` = 700, `false` = 400, como el botón Negrita |
+| `cursiva`, `subrayado`, `tachado` | booleano | (shape, text, table, code) |
+| `familia` | `montserrat`, `roboto-slab`, `caveat`, `jetbrains-mono`, `cormorant` | (shape, text, table, code) |
+| `alineacion` | `izquierda`, `centro`, `derecha` | (shape, frame, text) |
+| `tinte` | `neutro`, `morado`, `ambar`, `verde`, `azul`, `rosa`, `rojo` | tinte de una sección (frame) |
+| `clase` | `flujo`, `agente`, `fragil`, `hueco` | clase de un conector: de ella salen su color y su línea (connector) |
+| `punta_inicio`, `punta_fin` | `ninguna`, `flecha`, `triangulo`, `rombo`, `circulo`, `barra` | puntas de un conector (connector) |
+
+- **Color:** un nombre de la paleta de la mano (`rojo`, `naranja`, `ambar`, `lima`, `verde`, `turquesa`, `cian`, `azul`,
+  `indigo`, `violeta`, `rosa`, `carmin`, `cafe`, `pizarra`, `grafito`, `negro`, `gris`, `blanco`; `morado` y `oro` de
+  marca), `tema` (vuelve al color del rol y del tema, como la primera casilla de la paleta) o un color escrito como en el
+  campo de la paleta (`#rrggbb`, `#rgb` o `rgba(…)`), que se guarda como `#rrggbb`.
+- Un campo que el tipo no admite, un color que no se entiende, un peso que la familia no tiene o `peso` con `negrita`
+  son `PARAMETRO_INVALIDO` con `detalles.campo` (p. ej. `elementos[0].estilo.relleno`) y en `que_hacer` la lista de lo
+  válido; un campo que no es de `estilo` es `PARAMETRO_DESCONOCIDO`. No hay color libre para un conector: el pintor lo
+  colorea por su `clase`, igual que la mano.
+- Ejemplo: `{"tipo":"texto","centro":{"x":0,"y":0},"texto":"Plan 2027","estilo":{"tamano":64,"negrita":true,"color_texto":"morado"}}`.
 - **Cómo escribe:**
   - Si el mapa está abierto en la ventana, todo lo de la llamada entra como UNA edición del documento vivo
     (la misma vía que crear a mano): un Ctrl+Z lo quita entero. La herramienta espera a que ese
@@ -751,6 +791,7 @@ Cada cambio lleva `id` y al menos uno de los demás campos:
 | `x`, `y` | número | esquina superior izquierda en coordenadas del mapa, igual que `x` e `y` de `sfmap_leer`: el valor final, no un desplazamiento |
 | `width`, `height` | número de al menos 8 | tamaño final, igual que `width` y `height` de `sfmap_leer`; el texto se vuelve a ajustar a la caja nueva, como al tirar de una manija |
 | `texto` | texto, hasta 10 000 caracteres | el texto final: en una nota o figura, el rótulo (en una tarjeta, la línea 1 es el título y cada línea no vacía un ítem); en un bloque de texto, el texto; en una sección, el título; en un bloque de código, el código. `""` lo deja vacío |
+| `estilo` | objeto (ver "El objeto `estilo`" en `sfmap_crear`) | colores, letra, línea, grosor, opacidad, tinte, clase y puntas, con las acciones de la barra de la mano; se aplica después de mover, redimensionar y retextar. Es el único campo que admite un conector (`clase`, puntas y `opacidad`). En la respuesta, `cambiado` trae `estilo` si el elemento cambió y `antes.estilo` trae el valor previo de cada campo pedido con el mismo vocabulario (`tema` para un color que seguía al tema; `null` cuando lo da el rol o el tema y no hay valor que reenviar) |
 
 - Un campo que no es de esa lista es `PARAMETRO_DESCONOCIDO`; un cambio sin ningún campo aparte de `id`, o dos cambios
   con el mismo `id`, son `PARAMETRO_INVALIDO`.

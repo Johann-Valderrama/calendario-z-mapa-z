@@ -6,7 +6,8 @@ import {
   elementoNoExisteCambiar, elementoNoExisteCrear, ErrorApi, errorInterno, escrituraCruzada, inciertoNube, invalido, limitePeticiones, mapaNoExiste, noCambiable, nubeIncompleta, ocupado,
   rechazoRemoto, sinMapaAbierto, soloLectura, type Herramienta, type Motivo,
 } from "./errores";
-import { fabricar, idsDerivados, resueltoDe, type Pedido } from "./fabricar";
+import { revisarEstilo } from "./estilo";
+import { fabricar, familiaInicialDe, idsDerivados, resueltoDe, tipoDocDe, type Pedido } from "./fabricar";
 import { acotado, corto, resumen, textoVisible } from "./resumen";
 import { esHerramienta, validar, VERSION_CONTRATO } from "./validar";
 
@@ -71,6 +72,12 @@ function huella(s: string): number {
 const canonico = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x));
 const ajenosDe = (els: readonly Elemento[], propios: ReadonlySet<string>) => canonico(els.filter((e) => !propios.has(String(e.id))));
 
+function valorEn(raiz: unknown, camino: string): unknown {
+  let v: unknown = raiz;
+  for (const parte of camino.split(/[.[\]]+/).filter(Boolean)) v = (v as Record<string, unknown> | undefined)?.[parte];
+  return v;
+}
+
 const zSiguienteDe = (els: readonly Elemento[]) => els.reduce((m, e) => Math.max(m, typeof e.zIndex === "number" ? e.zIndex : 0), 0) + 1;
 
 export class ApiPuente {
@@ -99,9 +106,14 @@ export class ApiPuente {
     if (h === "sfmap_abrir" && a.pagina === undefined && a.centrar === undefined && a.enfocar === undefined) return abrirVacio();
     if (h === "sfmap_crear") {
       const vistos = new Set<string>();
-      const els = a.elementos as { ref?: string }[];
+      const els = a.elementos as Pedido[];
       for (let i = 0; i < els.length; i++) {
-        const r = els[i].ref;
+        const p = els[i];
+        if (p.estilo !== undefined) {
+          const mal = revisarEstilo(p.estilo, tipoDocDe(p), `elementos[${i}].estilo`, familiaInicialDe(p));
+          if (mal) return invalido(h, mal.campo, valorEn(a, mal.campo), mal.esperado);
+        }
+        const r = p.ref;
         if (r === undefined) continue;
         if (vistos.has(r)) return invalido(h, `elementos[${i}].ref`, r, "un ref que no se repita en la llamada");
         vistos.add(r);
@@ -325,7 +337,7 @@ export class ApiPuente {
     if (m.abierta && this.v.abierta()?.id !== m.id) m = await this.contenido(h, m.id);
     if (m.abierta) m = { ...m, els: this.v.elementos(), version: this.v.abierta()?.version ?? m.version };
     const z = m.abierta ? this.v.zSiguiente() : zSiguienteDe(m.els);
-    const nuevos = fabricar(pedidos, ids, z, this.v.medidor, destinoDe);
+    const nuevos = fabricar(pedidos, ids, z, this.v.medidor, destinoDe, Date.now(), this.v.escritor.medidorEstilo);
     const salida = (version: number, resultado: string) => ({
       resultado, pagina: { id: m.id, version }, elementos: nuevos.map((e, i) => resueltoDe(e, pedidos[i].ref)), en_ventana: m.abierta,
     });
@@ -336,7 +348,7 @@ export class ApiPuente {
   private yaEscritos(els: readonly Elemento[], ids: string[], pedidos: Pedido[]) {
     const porId = new Map(els.map((e) => [String(e.id), e]));
     if (!ids.some((i) => porId.has(i))) return null;
-    const esperados = fabricar(pedidos, ids, 0, this.v.medidor, (v) => v);
+    const esperados = fabricar(pedidos, ids, 0, this.v.medidor, (v) => v, Date.now(), this.v.escritor.medidorEstilo);
     for (const n of esperados) {
       const e = porId.get(String(n.id));
       if (e && (e.type !== n.type || textoVisible(e) !== textoVisible(n))) throw claveReusada();
@@ -437,7 +449,8 @@ export class ApiPuente {
     return cambios.map((c, i) => {
       const e = porId.get(c.id);
       if (!e) throw elementoNoExisteCambiar(`cambios[${i}].id`);
-      const mal = rechazoDe(e, c, w);
+      const mal = rechazoDe(e, c, w, i);
+      if (mal?.esperado) throw invalido("sfmap_cambiar", mal.campo, valorEn({ cambios }, mal.campo), mal.esperado);
       if (mal) throw noCambiable(`cambios[${i}].${mal.campo}`, c.id);
       return planear(e, c, w);
     });

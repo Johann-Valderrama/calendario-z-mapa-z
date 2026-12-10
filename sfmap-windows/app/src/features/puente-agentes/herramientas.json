@@ -1,5 +1,5 @@
 {
-  "version_contrato": "1.0",
+  "version_contrato": "1.1",
   "herramientas": [
     {
       "nombre": "sfmap_estado",
@@ -89,7 +89,7 @@
       "alcance": "escribir",
       "lleva_clave": true,
       "anotaciones": { "title": "Crear elementos en un mapa", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
-      "descripcion": "Crea de 1 a 50 notas, textos, figuras, secciones, tablas, bloques de código y conectores en un mapa, con las mismas fábricas que usa la mano. Si el mapa está abierto, todo entra como un solo paso que la persona quita con Ctrl+Z (en_ventana: true). No mueve la cámara ni la selección. Un conector une dos ids del mapa o los ref de elementos de la misma llamada. Lleva clave de idempotencia (si falta, la genera el servidor MCP): repetir con la misma clave y los mismos argumentos devuelve repetida: true sin crear otra vez. Con ensayar: true devuelve los ids y cajas que tendría, sin escribir ni gastar la clave: la llamada real da esos mismos ids si lleva la clave del ensayo (o, sin clave, si llega en 10 minutos con los mismos argumentos). Los tipos de la respuesta son los del documento (shape, text, frame, table, code, connector). No la uses para mover o cambiar un elemento que ya existe (para eso es sfmap_cambiar) ni para borrarlo (no hay herramienta: dile a la persona que lo haga en la ventana), ni para mostrarle algo a la persona sin crearlo: para eso es sfmap_abrir.",
+      "descripcion": "Crea de 1 a 50 notas, textos, figuras, secciones, tablas, bloques de código y conectores en un mapa, con las mismas fábricas que usa la mano. Cada elemento acepta un estilo opcional con lo mismo que la barra de la mano: colores de relleno, borde y texto (nombre de la paleta, \"tema\" o #rrggbb), resaltado, letra (tamano, negrita o peso, cursiva, subrayado, tachado, familia, alineacion), línea (solido, discontinuo, punteado), grosor, esquinas y opacidad; en un conector, su clase (de ella sale su color) y sus puntas. Ejemplo de un titular: {\"tipo\":\"texto\",\"centro\":{\"x\":0,\"y\":0},\"texto\":\"Plan 2027\",\"estilo\":{\"tamano\":64,\"negrita\":true,\"color_texto\":\"morado\"}}. Si el mapa está abierto, todo entra como un solo paso que la persona quita con Ctrl+Z (en_ventana: true). No mueve la cámara ni la selección. Un conector une dos ids del mapa o los ref de elementos de la misma llamada. Lleva clave de idempotencia (si falta, la genera el servidor MCP): repetir con la misma clave y los mismos argumentos devuelve repetida: true sin crear otra vez. Con ensayar: true devuelve los ids y cajas que tendría, sin escribir ni gastar la clave: la llamada real da esos mismos ids si lleva la clave del ensayo (o, sin clave, si llega en 10 minutos con los mismos argumentos). Los tipos de la respuesta son los del documento (shape, text, frame, table, code, connector). No la uses para mover, cambiar ni dar estilo a un elemento que ya existe (para eso es sfmap_cambiar) ni para borrarlo (no hay herramienta: dile a la persona que lo haga en la ventana), ni para mostrarle algo a la persona sin crearlo: para eso es sfmap_abrir.",
       "parametros": {
         "type": "object",
         "properties": {
@@ -100,30 +100,31 @@
               "oneOf": [
                 { "type": "object", "required": ["tipo", "centro"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "nota" }, "ref": { "type": "string", "maxLength": 200 }, "centro": { "$ref": "#/$defs/punto" },
-                  "texto": { "type": "string", "maxLength": 10000 } } },
+                  "texto": { "type": "string", "maxLength": 10000 }, "estilo": { "$ref": "#/$defs/estilo" } } },
                 { "type": "object", "required": ["tipo", "centro", "texto"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "texto" }, "ref": { "type": "string", "maxLength": 200 }, "centro": { "$ref": "#/$defs/punto" },
-                  "texto": { "type": "string", "minLength": 1, "maxLength": 10000 }, "ancho": { "type": "number", "exclusiveMinimum": 0, "description": "Ancho de la columna en que se corta el texto, sin tope superior (menos de 40 cuenta como 40). Sin ancho, la columna es de 520 y el bloque se ajusta al texto." } } },
+                  "texto": { "type": "string", "minLength": 1, "maxLength": 10000 }, "ancho": { "type": "number", "exclusiveMinimum": 0, "description": "Ancho de la columna en que se corta el texto, sin tope superior (menos de 40 cuenta como 40). Sin ancho, la columna es de 520 y el bloque se ajusta al texto." }, "estilo": { "$ref": "#/$defs/estilo" } } },
                 { "type": "object", "required": ["tipo", "centro", "forma"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "figura" }, "ref": { "type": "string", "maxLength": 200 }, "centro": { "$ref": "#/$defs/punto" },
                   "forma": { "type": "string", "enum": ["rect", "pill", "ellipse", "diamond", "triangle", "hexagon", "star", "arrow"] },
                   "texto": { "type": "string", "maxLength": 10000 },
-                  "ancho": { "type": "number", "exclusiveMinimum": 0, "description": "Por defecto 180." }, "alto": { "type": "number", "exclusiveMinimum": 0, "description": "Por defecto 120." } } },
+                  "ancho": { "type": "number", "exclusiveMinimum": 0, "description": "Por defecto 180." }, "alto": { "type": "number", "exclusiveMinimum": 0, "description": "Por defecto 120." }, "estilo": { "$ref": "#/$defs/estilo" } } },
                 { "type": "object", "required": ["tipo", "centro"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "seccion" }, "ref": { "type": "string", "maxLength": 200 }, "centro": { "$ref": "#/$defs/punto" },
                   "titulo": { "type": "string", "maxLength": 10000, "description": "Por defecto Sección." },
-                  "ancho": { "type": "number", "minimum": 160 }, "alto": { "type": "number", "minimum": 120 } } },
+                  "ancho": { "type": "number", "minimum": 160 }, "alto": { "type": "number", "minimum": 120 }, "estilo": { "$ref": "#/$defs/estilo" } } },
                 { "type": "object", "required": ["tipo", "centro", "celdas"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "tabla" }, "ref": { "type": "string", "maxLength": 200 }, "centro": { "$ref": "#/$defs/punto" },
                   "celdas": { "type": "array", "minItems": 1, "maxItems": 100, "description": "Filas; la primera es el encabezado.",
-                    "items": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "maxLength": 10000 } } } } },
+                    "items": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "maxLength": 10000 } } }, "estilo": { "$ref": "#/$defs/estilo" } } },
                 { "type": "object", "required": ["tipo", "centro", "codigo"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "codigo" }, "ref": { "type": "string", "maxLength": 200 }, "centro": { "$ref": "#/$defs/punto" },
-                  "codigo": { "type": "string", "minLength": 1, "maxLength": 10000 }, "lenguaje": { "type": "string", "maxLength": 40, "description": "Por defecto ts." } } },
+                  "codigo": { "type": "string", "minLength": 1, "maxLength": 10000 }, "lenguaje": { "type": "string", "maxLength": 40, "description": "Por defecto ts." }, "estilo": { "$ref": "#/$defs/estilo" } } },
                 { "type": "object", "required": ["tipo", "desde", "hasta"], "additionalProperties": false, "properties": {
                   "tipo": { "const": "conector" }, "ref": { "type": "string", "maxLength": 200 },
                   "desde": { "type": "string", "minLength": 1, "description": "Id de un elemento del mapa o ref de uno de esta llamada." },
-                  "hasta": { "type": "string", "minLength": 1, "description": "Id de un elemento del mapa o ref de uno de esta llamada." } } }
+                  "hasta": { "type": "string", "minLength": 1, "description": "Id de un elemento del mapa o ref de uno de esta llamada." },
+                  "estilo": { "$ref": "#/$defs/estilo" } } }
               ]
             }
           },
@@ -133,7 +134,33 @@
         },
         "required": ["pagina", "elementos"],
         "additionalProperties": false,
-        "$defs": { "punto": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } } }
+        "$defs": {
+          "punto": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+          "estilo": {
+            "type": "object", "additionalProperties": false,
+            "description": "Lo mismo que la barra de la mano. Solo cuenta lo que mandas; lo que no admite ese tipo es PARAMETRO_INVALIDO con los campos válidos. Colores: un nombre (rojo, naranja, ambar, lima, verde, turquesa, cian, azul, indigo, violeta, rosa, carmin, cafe, pizarra, grafito, negro, gris, blanco; morado y oro de marca), \"tema\" para volver al color del tema, o #rrggbb. Ejemplo: {\"relleno\":\"azul\",\"borde\":\"indigo\",\"linea\":\"discontinuo\",\"grosor\":4}.",
+            "properties": {
+              "relleno": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Relleno de una figura; los nombres dan el tono aclarado de los rellenos de la mano." },
+              "borde": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Color del borde de una figura o sección, o el color de un trazo de tinta." },
+              "color_texto": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Color de la letra." },
+              "resaltado": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Resaltado detrás del texto: amarillo, verde, cian, rosa, morado, oro, \"tema\" o #rrggbb (queda translúcido, como el de la mano)." },
+              "linea": { "type": "string", "enum": ["solido", "discontinuo", "punteado"], "description": "Línea del borde." },
+              "grosor": { "type": "number", "minimum": 0, "maximum": 26, "description": "Grosor del borde, de 0 a 12; en una tinta, de 1 a 26." },
+              "esquinas": { "type": "number", "minimum": 0, "maximum": 64, "description": "Radio de las esquinas del borde." },
+              "opacidad": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "De 0,05 a 1; se redondea a 2 decimales." },
+              "tamano": { "type": "number", "minimum": 6, "maximum": 400, "description": "Tamaño de la letra del renglón más grande, en px; el resto escala con él y el texto se vuelve a cortar. En una figura o nota la letra se encoge hasta caber en la caja: para un rótulo grande, agranda ancho y alto." },
+              "peso": { "type": "integer", "enum": [300, 400, 500, 600, 700, 800, 900], "description": "Peso de la letra; cada familia admite los suyos (caveat 400 a 700, cormorant 300 a 700, jetbrains-mono 300 a 800). No va junto con negrita." },
+              "negrita": { "type": "boolean", "description": "true = peso 700, false = 400, como el botón Negrita." },
+              "cursiva": { "type": "boolean" }, "subrayado": { "type": "boolean" }, "tachado": { "type": "boolean" },
+              "familia": { "type": "string", "enum": ["montserrat", "roboto-slab", "caveat", "jetbrains-mono", "cormorant"] },
+              "alineacion": { "type": "string", "enum": ["izquierda", "centro", "derecha"] },
+              "tinte": { "type": "string", "enum": ["neutro", "morado", "ambar", "verde", "azul", "rosa", "rojo"], "description": "Tinte de una sección." },
+              "clase": { "type": "string", "enum": ["flujo", "agente", "fragil", "hueco"], "description": "Clase de un conector: de ella salen su color y su línea, como en la mano (no hay color libre para conectores)." },
+              "punta_inicio": { "type": "string", "enum": ["ninguna", "flecha", "triangulo", "rombo", "circulo", "barra"] },
+              "punta_fin": { "type": "string", "enum": ["ninguna", "flecha", "triangulo", "rombo", "circulo", "barra"] }
+            }
+          }
+        }
       }
     },
     {
@@ -141,7 +168,7 @@
       "alcance": "escribir",
       "lleva_clave": true,
       "anotaciones": { "title": "Mover o editar elementos de un mapa", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
-      "descripcion": "Mueve, redimensiona o cambia el texto de 1 a 50 elementos que ya están en un mapa, por id (los ids salen de sfmap_leer): x e y son la esquina superior izquierda, width y height el tamaño (mínimo 8) y texto el rótulo de una figura, el texto de un bloque de texto, el título de una sección o el código de un bloque de código. Cada valor es el final, no un desplazamiento. Si el mapa está abierto, todo entra como un solo paso que la persona quita con Ctrl+Z (en_ventana: true); la respuesta trae antes con los valores previos de cada campo. La persona manda: si tiene seleccionado uno de esos elementos, o está escribiendo o arrastrando, da MAPA_OCUPADO sin escribir; si el mapa cambió desde tu lectura (si_version), CAMBIO_DESDE_LA_VISTA. Lleva clave de idempotencia (si falta, la genera el servidor MCP): repetir con la misma clave y los mismos argumentos devuelve repetida: true. Con ensayar: true devuelve cómo quedarían, sin escribir ni gastar la clave. No mueve la cámara ni la selección. No la uses para crear elementos (para eso es sfmap_crear), para borrarlos, ni para mover un conector (sigue a las figuras que une) ni uno con candado.",
+      "descripcion": "Mueve, redimensiona, cambia el texto o da estilo a 1 a 50 elementos que ya están en un mapa, por id (los ids salen de sfmap_leer): x e y son la esquina superior izquierda, width y height el tamaño (mínimo 8) y texto el rótulo de una figura, el texto de un bloque de texto, el título de una sección o el código de un bloque de código (tablas, imágenes, trazos ni incrustados no llevan texto). estilo pone colores, letra, línea, grosor y opacidad con las mismas acciones de la barra de la mano (solo cambia lo que mandas; un conector solo admite estilo: clase, puntas y opacidad), por ejemplo {\"id\":\"rect-1\",\"estilo\":{\"relleno\":\"verde\",\"tamano\":32}}. Cada valor es el final, no un desplazamiento; si todo ya estaba así, responde confirmado con sin_cambios: true. Si el mapa está abierto, todo entra como un solo paso que la persona quita con Ctrl+Z (en_ventana: true); la respuesta trae antes con los valores previos de cada campo. La persona manda: si tiene seleccionado uno de esos elementos, o está escribiendo o arrastrando, da MAPA_OCUPADO sin escribir; si el mapa cambió desde tu lectura (si_version), CAMBIO_DESDE_LA_VISTA. Lleva clave de idempotencia (si falta, la genera el servidor MCP): repetir con la misma clave y los mismos argumentos devuelve repetida: true. Con ensayar: true devuelve cómo quedarían, sin escribir ni gastar la clave. No mueve la cámara ni la selección. No la uses para crear elementos (para eso es sfmap_crear), para borrarlos (no hay herramienta: dile a la persona que lo haga en la ventana), ni para mover un conector (sigue a las figuras que une) ni uno con candado.",
       "parametros": {
         "type": "object",
         "properties": {
@@ -156,7 +183,8 @@
                 "y": { "type": "number", "description": "Nueva esquina superior izquierda, en coordenadas del mapa." },
                 "width": { "type": "number", "minimum": 8, "description": "Ancho nuevo; el texto se vuelve a ajustar." },
                 "height": { "type": "number", "minimum": 8, "description": "Alto nuevo; el texto se vuelve a ajustar." },
-                "texto": { "type": "string", "maxLength": 10000, "description": "Texto nuevo completo. Figura: el rótulo (en una tarjeta, la línea 1 es el título y cada línea siguiente un ítem); texto: el contenido; sección: el título; código: el código." }
+                "texto": { "type": "string", "maxLength": 10000, "description": "Texto nuevo completo. Figura: el rótulo (en una tarjeta, la línea 1 es el título y cada línea siguiente un ítem); texto: el contenido; sección: el título; código: el código." },
+                "estilo": { "$ref": "#/$defs/estilo" }
               }
             }
           },
@@ -165,7 +193,33 @@
           "clave": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\s\\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]*[^\\s\\x00-\\x1f\\x7f])?$", "description": "Clave de idempotencia, sin caracteres de control ni espacios al principio o al final; si falta, la genera el servidor MCP (la misma para un ensayo y para la llamada real con los mismos argumentos)." }
         },
         "required": ["pagina", "cambios"],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "$defs": {
+          "estilo": {
+            "type": "object", "additionalProperties": false,
+            "description": "Lo mismo que la barra de la mano. Solo cuenta lo que mandas; lo que no admite ese tipo es PARAMETRO_INVALIDO con los campos válidos. Colores: un nombre (rojo, naranja, ambar, lima, verde, turquesa, cian, azul, indigo, violeta, rosa, carmin, cafe, pizarra, grafito, negro, gris, blanco; morado y oro de marca), \"tema\" para volver al color del tema, o #rrggbb. Ejemplo: {\"relleno\":\"azul\",\"borde\":\"indigo\",\"linea\":\"discontinuo\",\"grosor\":4}.",
+            "properties": {
+              "relleno": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Relleno de una figura; los nombres dan el tono aclarado de los rellenos de la mano." },
+              "borde": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Color del borde de una figura o sección, o el color de un trazo de tinta." },
+              "color_texto": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Color de la letra." },
+              "resaltado": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Resaltado detrás del texto: amarillo, verde, cian, rosa, morado, oro, \"tema\" o #rrggbb (queda translúcido, como el de la mano)." },
+              "linea": { "type": "string", "enum": ["solido", "discontinuo", "punteado"], "description": "Línea del borde." },
+              "grosor": { "type": "number", "minimum": 0, "maximum": 26, "description": "Grosor del borde, de 0 a 12; en una tinta, de 1 a 26." },
+              "esquinas": { "type": "number", "minimum": 0, "maximum": 64, "description": "Radio de las esquinas del borde." },
+              "opacidad": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "De 0,05 a 1; se redondea a 2 decimales." },
+              "tamano": { "type": "number", "minimum": 6, "maximum": 400, "description": "Tamaño de la letra del renglón más grande, en px; el resto escala con él y el texto se vuelve a cortar. En una figura o nota la letra se encoge hasta caber en la caja: para un rótulo grande, agranda ancho y alto." },
+              "peso": { "type": "integer", "enum": [300, 400, 500, 600, 700, 800, 900], "description": "Peso de la letra; cada familia admite los suyos (caveat 400 a 700, cormorant 300 a 700, jetbrains-mono 300 a 800). No va junto con negrita." },
+              "negrita": { "type": "boolean", "description": "true = peso 700, false = 400, como el botón Negrita." },
+              "cursiva": { "type": "boolean" }, "subrayado": { "type": "boolean" }, "tachado": { "type": "boolean" },
+              "familia": { "type": "string", "enum": ["montserrat", "roboto-slab", "caveat", "jetbrains-mono", "cormorant"] },
+              "alineacion": { "type": "string", "enum": ["izquierda", "centro", "derecha"] },
+              "tinte": { "type": "string", "enum": ["neutro", "morado", "ambar", "verde", "azul", "rosa", "rojo"], "description": "Tinte de una sección." },
+              "clase": { "type": "string", "enum": ["flujo", "agente", "fragil", "hueco"], "description": "Clase de un conector: de ella salen su color y su línea, como en la mano (no hay color libre para conectores)." },
+              "punta_inicio": { "type": "string", "enum": ["ninguna", "flecha", "triangulo", "rombo", "circulo", "barra"] },
+              "punta_fin": { "type": "string", "enum": ["ninguna", "flecha", "triangulo", "rombo", "circulo", "barra"] }
+            }
+          }
+        }
       }
     }
   ]

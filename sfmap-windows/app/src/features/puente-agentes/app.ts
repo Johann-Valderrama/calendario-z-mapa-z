@@ -1,3 +1,4 @@
+import { crearMedidor, primitivasCanvas, type MedidorBarra } from "../barra-contextual";
 import * as biblioteca from "../biblioteca";
 import { medidorCanvas } from "../edicion";
 import { editable, editorAbierto, escribir, medidorTexto, remaquetar, textoEditable } from "../editor-texto";
@@ -81,6 +82,7 @@ function falloDe(e: unknown): { tipo: FalloGuardado; aviso: string; reintentarEn
 
 export function ventanaDeLaApp(lienzo: Lienzo, sesion: SesionPagina, arranque: { listo: boolean; promesa: Promise<unknown> }, botones: Botones): Ventana {
   const camara = (): Camara => ({ x: lienzo.camara.x, y: lienzo.camara.y, zoom: lienzo.camara.zoom });
+  let medidorBarra: MedidorBarra | undefined;
   return {
     arrancado: () => arranque.listo,
     esperarArranque: (ms) => Promise.race([arranque.promesa.then(() => true, () => false), dormir(ms).then(() => arranque.listo)]),
@@ -142,6 +144,7 @@ export function ventanaDeLaApp(lienzo: Lienzo, sesion: SesionPagina, arranque: {
       remaquetar: (e) => remaquetar(e, medidorTexto),
       textoDe: textoEditable,
       admiteTexto: editable,
+      get medidorEstilo() { return (medidorBarra ??= crearMedidor(primitivasCanvas())); },
     },
     async guardarVentana() {
       const g = guardadoDe(lienzo);
